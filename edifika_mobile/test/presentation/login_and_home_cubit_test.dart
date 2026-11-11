@@ -102,7 +102,7 @@ void main() {
             debt(id: 2, amount: 60, due: '2026-09-30'),
             debt(id: 3, amount: 999, status: 'PAID'),
           ]);
-      when(() => reservations.getReservations()).thenAnswer((_) async => [
+      when(() => reservations.getReservations(residentId: any(named: 'residentId'))).thenAnswer((_) async => [
             reservation(id: 1, slot: 9, date: '2026-10-01'), // pasada
             reservation(id: 2, slot: 16, date: '2026-10-20'),
             reservation(id: 3, slot: 17, date: '2026-10-20'),
@@ -131,7 +131,7 @@ void main() {
       var reservationCalls = 0;
       when(() => payments.getDebtsByUnit(2)).thenAnswer((_) async => []);
       when(() => announcements.getByBuilding(1)).thenAnswer((_) async => []);
-      when(() => reservations.getReservations()).thenAnswer((_) async {
+      when(() => reservations.getReservations(residentId: any(named: 'residentId'))).thenAnswer((_) async {
         reservationCalls++;
         return reservationCalls == 1 ? [] : [reservation(id: 7, slot: 10, date: '2026-10-31')];
       });
@@ -163,7 +163,7 @@ void main() {
     test('pasa a failure con el mensaje si falla una llamada principal', () async {
       when(() => payments.getDebtsByUnit(2))
           .thenThrow(const ApiException(ApiErrorKind.network, 'No se pudo conectar con el servidor.'));
-      when(() => reservations.getReservations()).thenAnswer((_) async => []);
+      when(() => reservations.getReservations(residentId: any(named: 'residentId'))).thenAnswer((_) async => []);
 
       final cubit = build();
       await cubit.load(userId: 2, buildingId: 1, unitId: 2);

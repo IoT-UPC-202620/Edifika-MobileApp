@@ -51,12 +51,43 @@ void main() {
           ));
     }
 
-    setUp(() => repository = MockReservationsRepository());
+    setUp(() {
+      repository = MockReservationsRepository();
+      // Por defecto la API no expone disponibilidad (fake API): se calcula local.
+      when(() => repository.getAvailability(commonAreaId: any(named: 'commonAreaId'), date: any(named: 'date')))
+          .thenThrow(const ApiException(ApiErrorKind.notFound, 'No se encontró el recurso solicitado.', statusCode: 404));
+    });
 
     test('arranca mañana con la primera área disponible', () {
       final cubit = build();
       expect(cubit.state.areaId, pool.id);
       expect(cubit.state.apiDate, '2026-10-16');
+    });
+
+    test('usa la disponibilidad del servidor (reservas de otros residentes)', () async {
+      when(() => repository.getAvailability(commonAreaId: pool.id, date: '2026-10-16'))
+          .thenAnswer((_) async => {10: 3, 11: 0, 12: 2});
+      final cubit = build()
+        ..selectFrom(10)
+        ..selectTo(12);
+
+      await cubit.refreshAvailability();
+
+      expect(cubit.state.takenHours, {11});
+      expect(cubit.state.conflictingHours, [11]);
+    });
+
+    test('cambiar la fecha descarta la disponibilidad anterior', () async {
+      when(() => repository.getAvailability(commonAreaId: pool.id, date: '2026-10-16'))
+          .thenAnswer((_) async => {11: 0});
+      final cubit = build();
+      await cubit.refreshAvailability();
+      expect(cubit.state.takenHours, {11});
+
+      cubit.selectDate(DateTime(2026, 10, 17));
+
+      expect(cubit.state.availability, isNull);
+      expect(cubit.state.takenHours, isEmpty);
     });
 
     test('detecta conflictos con horas ya reservadas antes de enviar', () async {
@@ -134,7 +165,7 @@ void main() {
           )).thenThrow(const ApiException(ApiErrorKind.conflict, 'Este horario ya se encuentra reservado, elija otro', statusCode: 409));
       when(() => repository.cancelReservation(116))
           .thenAnswer((_) async => reservation(id: 116, slot: 16, status: 'CANCELLED'));
-      when(() => repository.getReservations()).thenAnswer((_) async => []);
+      when(() => repository.getReservations(residentId: any(named: 'residentId'))).thenAnswer((_) async => []);
 
       final cubit = build()
         ..selectFrom(16)

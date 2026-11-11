@@ -19,9 +19,24 @@ class ReservationsRepositoryImpl implements ReservationsRepository {
       });
 
   @override
-  Future<List<Reservation>> getReservations() => guardApiCall(() async {
-        final response = await _dio.get<Object>(ApiEndpoints.reservations);
+  Future<List<Reservation>> getReservations({int? residentId}) => guardApiCall(() async {
+        final response = await _dio.get<Object>(
+          ApiEndpoints.reservations,
+          queryParameters: residentId == null ? null : {'residentId': residentId},
+        );
         return parseList(response.data, Reservation.fromJson);
+      });
+
+  @override
+  Future<Map<int, int>> getAvailability({required int commonAreaId, required String date}) => guardApiCall(() async {
+        final response = await _dio.get<Map<String, dynamic>>(
+          '${ApiEndpoints.reservations}/availability',
+          queryParameters: {'commonAreaId': commonAreaId, 'date': date},
+        );
+        return {
+          for (final entry in (response.data ?? const {}).entries)
+            if (int.tryParse(entry.key) != null && entry.value is num) int.parse(entry.key): (entry.value as num).toInt(),
+        };
       });
 
   @override
