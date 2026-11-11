@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Announcement {
 
-@JsonKey(name: 'id_announcement') int get id;@JsonKey(name: 'id_building') int get buildingId; String get title; String get description; String get message; String get priority;@JsonKey(name: 'created_at') String? get createdAt;
+@JsonKey(readValue: _readId) int get id;@JsonKey(readValue: _readBuildingId) int get buildingId; String get title; String get description; String get message; String get priority; String get status;@JsonKey(readValue: _readCreatedAt) String? get createdAt;
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $AnnouncementCopyWith<Announcement> get copyWith => _$AnnouncementCopyWithImpl<A
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.buildingId, buildingId) || other.buildingId == buildingId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.message, message) || other.message == message)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.buildingId, buildingId) || other.buildingId == buildingId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.message, message) || other.message == message)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,buildingId,title,description,message,priority,createdAt);
+int get hashCode => Object.hash(runtimeType,id,buildingId,title,description,message,priority,status,createdAt);
 
 @override
 String toString() {
-  return 'Announcement(id: $id, buildingId: $buildingId, title: $title, description: $description, message: $message, priority: $priority, createdAt: $createdAt)';
+  return 'Announcement(id: $id, buildingId: $buildingId, title: $title, description: $description, message: $message, priority: $priority, status: $status, createdAt: $createdAt)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $AnnouncementCopyWith<$Res>  {
   factory $AnnouncementCopyWith(Announcement value, $Res Function(Announcement) _then) = _$AnnouncementCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'id_announcement') int id,@JsonKey(name: 'id_building') int buildingId, String title, String description, String message, String priority,@JsonKey(name: 'created_at') String? createdAt
+@JsonKey(readValue: _readId) int id,@JsonKey(readValue: _readBuildingId) int buildingId, String title, String description, String message, String priority, String status,@JsonKey(readValue: _readCreatedAt) String? createdAt
 });
 
 
@@ -65,7 +65,7 @@ class _$AnnouncementCopyWithImpl<$Res>
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? buildingId = null,Object? title = null,Object? description = null,Object? message = null,Object? priority = null,Object? createdAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? buildingId = null,Object? title = null,Object? description = null,Object? message = null,Object? priority = null,Object? status = null,Object? createdAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,buildingId: null == buildingId ? _self.buildingId : buildingId // ignore: cast_nullable_to_non_nullable
@@ -73,6 +73,7 @@ as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_no
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -159,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id_announcement')  int id, @JsonKey(name: 'id_building')  int buildingId,  String title,  String description,  String message,  String priority, @JsonKey(name: 'created_at')  String? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readId)  int id, @JsonKey(readValue: _readBuildingId)  int buildingId,  String title,  String description,  String message,  String priority,  String status, @JsonKey(readValue: _readCreatedAt)  String? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Announcement() when $default != null:
-return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.createdAt);case _:
+return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.status,_that.createdAt);case _:
   return orElse();
 
 }
@@ -180,10 +181,10 @@ return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.me
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id_announcement')  int id, @JsonKey(name: 'id_building')  int buildingId,  String title,  String description,  String message,  String priority, @JsonKey(name: 'created_at')  String? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readId)  int id, @JsonKey(readValue: _readBuildingId)  int buildingId,  String title,  String description,  String message,  String priority,  String status, @JsonKey(readValue: _readCreatedAt)  String? createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _Announcement():
-return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.createdAt);case _:
+return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.status,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +201,10 @@ return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.me
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id_announcement')  int id, @JsonKey(name: 'id_building')  int buildingId,  String title,  String description,  String message,  String priority, @JsonKey(name: 'created_at')  String? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readId)  int id, @JsonKey(readValue: _readBuildingId)  int buildingId,  String title,  String description,  String message,  String priority,  String status, @JsonKey(readValue: _readCreatedAt)  String? createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Announcement() when $default != null:
-return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.createdAt);case _:
+return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.message,_that.priority,_that.status,_that.createdAt);case _:
   return null;
 
 }
@@ -214,17 +215,18 @@ return $default(_that.id,_that.buildingId,_that.title,_that.description,_that.me
 /// @nodoc
 @JsonSerializable()
 
-class _Announcement implements Announcement {
-  const _Announcement({@JsonKey(name: 'id_announcement') required this.id, @JsonKey(name: 'id_building') required this.buildingId, required this.title, this.description = '', this.message = '', this.priority = '', @JsonKey(name: 'created_at') this.createdAt});
+class _Announcement extends Announcement {
+  const _Announcement({@JsonKey(readValue: _readId) required this.id, @JsonKey(readValue: _readBuildingId) required this.buildingId, required this.title, this.description = '', this.message = '', this.priority = '', this.status = 'ACTIVE', @JsonKey(readValue: _readCreatedAt) this.createdAt}): super._();
   factory _Announcement.fromJson(Map<String, dynamic> json) => _$AnnouncementFromJson(json);
 
-@override@JsonKey(name: 'id_announcement') final  int id;
-@override@JsonKey(name: 'id_building') final  int buildingId;
+@override@JsonKey(readValue: _readId) final  int id;
+@override@JsonKey(readValue: _readBuildingId) final  int buildingId;
 @override final  String title;
 @override@JsonKey() final  String description;
 @override@JsonKey() final  String message;
 @override@JsonKey() final  String priority;
-@override@JsonKey(name: 'created_at') final  String? createdAt;
+@override@JsonKey() final  String status;
+@override@JsonKey(readValue: _readCreatedAt) final  String? createdAt;
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
@@ -239,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.buildingId, buildingId) || other.buildingId == buildingId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.message, message) || other.message == message)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Announcement&&(identical(other.id, id) || other.id == id)&&(identical(other.buildingId, buildingId) || other.buildingId == buildingId)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.message, message) || other.message == message)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,buildingId,title,description,message,priority,createdAt);
+int get hashCode => Object.hash(runtimeType,id,buildingId,title,description,message,priority,status,createdAt);
 
 @override
 String toString() {
-  return 'Announcement(id: $id, buildingId: $buildingId, title: $title, description: $description, message: $message, priority: $priority, createdAt: $createdAt)';
+  return 'Announcement(id: $id, buildingId: $buildingId, title: $title, description: $description, message: $message, priority: $priority, status: $status, createdAt: $createdAt)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$AnnouncementCopyWith<$Res> implements $AnnouncementCopyWi
   factory _$AnnouncementCopyWith(_Announcement value, $Res Function(_Announcement) _then) = __$AnnouncementCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'id_announcement') int id,@JsonKey(name: 'id_building') int buildingId, String title, String description, String message, String priority,@JsonKey(name: 'created_at') String? createdAt
+@JsonKey(readValue: _readId) int id,@JsonKey(readValue: _readBuildingId) int buildingId, String title, String description, String message, String priority, String status,@JsonKey(readValue: _readCreatedAt) String? createdAt
 });
 
 
@@ -276,7 +278,7 @@ class __$AnnouncementCopyWithImpl<$Res>
 
 /// Create a copy of Announcement
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? buildingId = null,Object? title = null,Object? description = null,Object? message = null,Object? priority = null,Object? createdAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? buildingId = null,Object? title = null,Object? description = null,Object? message = null,Object? priority = null,Object? status = null,Object? createdAt = freezed,}) {
   return _then(_Announcement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,buildingId: null == buildingId ? _self.buildingId : buildingId // ignore: cast_nullable_to_non_nullable
@@ -284,6 +286,7 @@ as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_no
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -296,7 +299,7 @@ as String?,
 /// @nodoc
 mixin _$AnnouncementRead {
 
-@JsonKey(name: 'id_announcement_read') int get id;@JsonKey(name: 'id_announcement') int get announcementId;@JsonKey(name: 'id_user') int get userId;
+ int get id; int get announcementId; int get userId; String? get readAt;
 /// Create a copy of AnnouncementRead
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,16 +312,16 @@ $AnnouncementReadCopyWith<AnnouncementRead> get copyWith => _$AnnouncementReadCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementRead&&(identical(other.id, id) || other.id == id)&&(identical(other.announcementId, announcementId) || other.announcementId == announcementId)&&(identical(other.userId, userId) || other.userId == userId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnnouncementRead&&(identical(other.id, id) || other.id == id)&&(identical(other.announcementId, announcementId) || other.announcementId == announcementId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.readAt, readAt) || other.readAt == readAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,announcementId,userId);
+int get hashCode => Object.hash(runtimeType,id,announcementId,userId,readAt);
 
 @override
 String toString() {
-  return 'AnnouncementRead(id: $id, announcementId: $announcementId, userId: $userId)';
+  return 'AnnouncementRead(id: $id, announcementId: $announcementId, userId: $userId, readAt: $readAt)';
 }
 
 
@@ -329,7 +332,7 @@ abstract mixin class $AnnouncementReadCopyWith<$Res>  {
   factory $AnnouncementReadCopyWith(AnnouncementRead value, $Res Function(AnnouncementRead) _then) = _$AnnouncementReadCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'id_announcement_read') int id,@JsonKey(name: 'id_announcement') int announcementId,@JsonKey(name: 'id_user') int userId
+ int id, int announcementId, int userId, String? readAt
 });
 
 
@@ -346,12 +349,13 @@ class _$AnnouncementReadCopyWithImpl<$Res>
 
 /// Create a copy of AnnouncementRead
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? announcementId = null,Object? userId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? announcementId = null,Object? userId = null,Object? readAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,announcementId: null == announcementId ? _self.announcementId : announcementId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -436,10 +440,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id_announcement_read')  int id, @JsonKey(name: 'id_announcement')  int announcementId, @JsonKey(name: 'id_user')  int userId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int announcementId,  int userId,  String? readAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AnnouncementRead() when $default != null:
-return $default(_that.id,_that.announcementId,_that.userId);case _:
+return $default(_that.id,_that.announcementId,_that.userId,_that.readAt);case _:
   return orElse();
 
 }
@@ -457,10 +461,10 @@ return $default(_that.id,_that.announcementId,_that.userId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id_announcement_read')  int id, @JsonKey(name: 'id_announcement')  int announcementId, @JsonKey(name: 'id_user')  int userId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int announcementId,  int userId,  String? readAt)  $default,) {final _that = this;
 switch (_that) {
 case _AnnouncementRead():
-return $default(_that.id,_that.announcementId,_that.userId);case _:
+return $default(_that.id,_that.announcementId,_that.userId,_that.readAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -477,10 +481,10 @@ return $default(_that.id,_that.announcementId,_that.userId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id_announcement_read')  int id, @JsonKey(name: 'id_announcement')  int announcementId, @JsonKey(name: 'id_user')  int userId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int announcementId,  int userId,  String? readAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AnnouncementRead() when $default != null:
-return $default(_that.id,_that.announcementId,_that.userId);case _:
+return $default(_that.id,_that.announcementId,_that.userId,_that.readAt);case _:
   return null;
 
 }
@@ -492,12 +496,13 @@ return $default(_that.id,_that.announcementId,_that.userId);case _:
 @JsonSerializable()
 
 class _AnnouncementRead implements AnnouncementRead {
-  const _AnnouncementRead({@JsonKey(name: 'id_announcement_read') required this.id, @JsonKey(name: 'id_announcement') required this.announcementId, @JsonKey(name: 'id_user') required this.userId});
+  const _AnnouncementRead({required this.id, required this.announcementId, required this.userId, this.readAt});
   factory _AnnouncementRead.fromJson(Map<String, dynamic> json) => _$AnnouncementReadFromJson(json);
 
-@override@JsonKey(name: 'id_announcement_read') final  int id;
-@override@JsonKey(name: 'id_announcement') final  int announcementId;
-@override@JsonKey(name: 'id_user') final  int userId;
+@override final  int id;
+@override final  int announcementId;
+@override final  int userId;
+@override final  String? readAt;
 
 /// Create a copy of AnnouncementRead
 /// with the given fields replaced by the non-null parameter values.
@@ -512,16 +517,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementRead&&(identical(other.id, id) || other.id == id)&&(identical(other.announcementId, announcementId) || other.announcementId == announcementId)&&(identical(other.userId, userId) || other.userId == userId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnnouncementRead&&(identical(other.id, id) || other.id == id)&&(identical(other.announcementId, announcementId) || other.announcementId == announcementId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.readAt, readAt) || other.readAt == readAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,announcementId,userId);
+int get hashCode => Object.hash(runtimeType,id,announcementId,userId,readAt);
 
 @override
 String toString() {
-  return 'AnnouncementRead(id: $id, announcementId: $announcementId, userId: $userId)';
+  return 'AnnouncementRead(id: $id, announcementId: $announcementId, userId: $userId, readAt: $readAt)';
 }
 
 
@@ -532,7 +537,7 @@ abstract mixin class _$AnnouncementReadCopyWith<$Res> implements $AnnouncementRe
   factory _$AnnouncementReadCopyWith(_AnnouncementRead value, $Res Function(_AnnouncementRead) _then) = __$AnnouncementReadCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'id_announcement_read') int id,@JsonKey(name: 'id_announcement') int announcementId,@JsonKey(name: 'id_user') int userId
+ int id, int announcementId, int userId, String? readAt
 });
 
 
@@ -549,12 +554,13 @@ class __$AnnouncementReadCopyWithImpl<$Res>
 
 /// Create a copy of AnnouncementRead
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? announcementId = null,Object? userId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? announcementId = null,Object? userId = null,Object? readAt = freezed,}) {
   return _then(_AnnouncementRead(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,announcementId: null == announcementId ? _self.announcementId : announcementId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,readAt: freezed == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

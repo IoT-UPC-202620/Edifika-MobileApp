@@ -12,31 +12,32 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
   final Dio _dio;
   final DataChanges? _changes;
 
-  /// Igual que `AnnouncementsService.getByBuildingId` del web.
   @override
   Future<List<Announcement>> getByBuilding(int buildingId) => guardApiCall(() async {
         final response = await _dio.get<Object>(
           ApiEndpoints.announcements,
           queryParameters: {'buildingId': buildingId},
         );
-        return parseList(response.data, Announcement.fromJson);
+        return parseList(response.data, Announcement.fromJson).where((a) => !a.isArchived).toList();
       });
 
+  /// `GET /announcements/reads?userId=`.
   @override
   Future<List<AnnouncementRead>> getReadsByUser(int userId) => guardApiCall(() async {
         final response = await _dio.get<Object>(
           ApiEndpoints.announcementReads,
-          queryParameters: {'id_user': userId},
+          queryParameters: {'userId': userId},
         );
         return parseList(response.data, AnnouncementRead.fromJson);
       });
 
+  /// `POST /announcements/{id}/read` con `{ userId }`.
   @override
   Future<AnnouncementRead> confirmRead({required int announcementId, required int userId}) =>
       guardApiCall(() async {
         final response = await _dio.post<Map<String, dynamic>>(
-          ApiEndpoints.announcementReads,
-          data: {'id_announcement': announcementId, 'id_user': userId},
+          '${ApiEndpoints.announcements}/$announcementId/read',
+          data: {'userId': userId},
         );
         _changes?.notify();
         return AnnouncementRead.fromJson(response.data!);

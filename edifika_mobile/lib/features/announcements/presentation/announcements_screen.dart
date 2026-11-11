@@ -42,7 +42,7 @@ class AnnouncementsCubit extends Cubit<AnnouncementsState> {
       final reads = await _repository.getReadsByUser(userId);
       emit(AnnouncementsState(
         status: LoadStatus.ready,
-        items: items.reversed.toList(),
+        items: [...items]..sort((a, b) => b.id.compareTo(a.id)),
         readIds: {for (final r in reads) r.announcementId},
       ));
     } on ApiException catch (error) {

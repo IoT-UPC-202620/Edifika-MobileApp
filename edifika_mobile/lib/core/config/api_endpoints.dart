@@ -25,7 +25,7 @@ class ApiEndpoints {
   static const String posts = '/posts';
 
   static const String announcements = '/announcements';
-  static const String announcementReads = '/announcement-reads';
+  static const String announcementReads = '$announcements/reads';
 
   static const String notifications = '/notifications';
   static const String deviceTokens = '/device-tokens';
