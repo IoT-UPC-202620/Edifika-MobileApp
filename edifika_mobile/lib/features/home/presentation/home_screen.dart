@@ -219,6 +219,12 @@ class _HomeView extends StatelessWidget {
         ),
       const SizedBox(height: AppSpacing.xxl),
       OutlinedButton.icon(
+        onPressed: () => context.go('/home/access'),
+        icon: const Icon(Icons.door_front_door_outlined),
+        label: const Text('Mis accesos'),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      OutlinedButton.icon(
         onPressed: () => context.go('/community'),
         icon: const Icon(Icons.forum_outlined),
         label: const Text('Explorar comunidades'),

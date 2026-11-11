@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/feedback_views.dart';
+import '../features/access/presentation/my_access_screen.dart';
 import '../features/announcements/presentation/announcements_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/session_cubit.dart';
@@ -74,7 +75,10 @@ GoRouter createRouter(SessionCubit session) {
             GoRoute(
               path: '/home',
               builder: (context, state) => const HomeScreen(),
-              routes: [GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen())],
+              routes: [
+                GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
+                GoRoute(path: 'access', builder: (context, state) => const MyAccessScreen()),
+              ],
             ),
           ]),
           StatefulShellBranch(routes: [

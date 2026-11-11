@@ -37,5 +37,8 @@ class ApiEndpoints {
   static const String iotDeviceCommands = '/iot/device-commands';
   static const String iotDiscoveredDevices = '/iot/discovered-devices';
   static const String accessCredentials = '/access/credentials';
+
+  /// Vistas del residente autenticado (puertas, tarjetas, intentos).
+  static const String myAccess = '/access/me';
   static const String telemetryDevices = '/telemetry/devices';
 }

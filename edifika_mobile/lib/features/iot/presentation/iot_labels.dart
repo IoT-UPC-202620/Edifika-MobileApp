@@ -54,6 +54,21 @@ class IotLabels {
         _ => Icons.memory_outlined,
       };
 
+  /// Motivo de un intento de acceso (`AccessReason` del backend).
+  static String accessReason(String reason) => switch (reason.toUpperCase()) {
+        'GRANTED' => 'Acceso permitido',
+        'NOT_REGISTERED' => 'Tarjeta no registrada',
+        'SUSPENDED' => 'Tarjeta suspendida',
+        'DELINQUENT' => 'Acceso restringido por deuda',
+        'REVOKED' => 'Tarjeta revocada',
+        'EXPIRED' => 'Tarjeta vencida',
+        'NOT_AUTHORIZED' => 'Sin autorización para esta puerta',
+        'MAINTENANCE' => 'Puerta en mantenimiento',
+        'OUT_OF_SCHEDULE' => 'Fuera del horario de la reserva',
+        'UNSUPPORTED' => 'Operación no soportada',
+        _ => reason,
+      };
+
   static String accessMode(String mode) => switch (mode.toUpperCase()) {
         'FREE_ACCESS' => 'Acceso libre',
         'RESERVED' => 'Reservada',
