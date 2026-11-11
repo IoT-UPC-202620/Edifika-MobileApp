@@ -113,6 +113,20 @@ flutter run --dart-define=API_BASE_URL=https://<api-gateway>/api/v1
 
 Las rutas ([`api_endpoints.dart`](lib/core/config/api_endpoints.dart)) son las mismas que usa `environment.ts` del web. El tráfico HTTP sin TLS solo está permitido en **debug** y solo hacia `10.0.2.2`/`localhost`.
 
+### Notificaciones push (FCM)
+
+Al iniciar sesión la app pide permiso de notificaciones y registra el token del teléfono en `POST /device-tokens`; el microservicio Notification envía el push cada vez que crea una notificación para el usuario. Con la app abierta, el push se muestra como aviso y recarga Inicio y la bandeja.
+
+Se configura con los datos de la app Android del proyecto de Firebase (los mismos de `google-services.json`, que no se versiona):
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 `
+  --dart-define=FIREBASE_API_KEY=AIza... --dart-define=FIREBASE_APP_ID=1:123:android:abc `
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=123 --dart-define=FIREBASE_PROJECT_ID=edifika-xxxx
+```
+
+Sin esas variables el push queda desactivado y todo lo demás funciona igual. El backend necesita la cuenta de servicio del **mismo** proyecto (`FIREBASE_CREDENTIALS` / `FIREBASE_SERVICE_ACCOUNT_PATH`).
+
 ## Pantallas
 
 | # Figma | Pantalla | Ruta | Datos |
@@ -189,6 +203,7 @@ flutter test
 | Comunicados + confirmación de lectura | Colecciones `announcements` / `announcement-reads` en la API (el repositorio ya existe) |
 | Respuestas y foros temáticos | Modelo y endpoints en el servicio de foro |
 | Comprobantes de pago, pagos (Culqi) | Endpoints de comprobantes; pasarela |
-| Adjuntar imágenes (Cloudinary), push (FCM) | Solo interfaz; sin integración |
+| Adjuntar imágenes (Cloudinary) | Solo interfaz; sin integración |
+| Push (FCM) | Código listo; falta el proyecto de Firebase (`FIREBASE_*`) |
 | Recuperar contraseña | Endpoint en IAM |
 | Registro de residentes | La fake API asigna siempre `ADMIN` en `sign-up` |

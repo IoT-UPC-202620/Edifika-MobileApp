@@ -17,4 +17,22 @@ class AppConfig {
 
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 15);
+
+  /// Proyecto de Firebase para notificaciones push (FCM). Son los valores de
+  /// la app Android registrada en la consola de Firebase (los mismos de
+  /// `google-services.json`). Si falta alguno, el push queda desactivado y la
+  /// app sigue funcionando con la bandeja de notificaciones.
+  ///
+  /// `--dart-define=FIREBASE_API_KEY=… --dart-define=FIREBASE_APP_ID=…`
+  /// `--dart-define=FIREBASE_MESSAGING_SENDER_ID=… --dart-define=FIREBASE_PROJECT_ID=…`
+  static const String firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const String firebaseMessagingSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  static const String firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+  static bool get pushEnabled =>
+      firebaseApiKey.isNotEmpty &&
+      firebaseAppId.isNotEmpty &&
+      firebaseMessagingSenderId.isNotEmpty &&
+      firebaseProjectId.isNotEmpty;
 }

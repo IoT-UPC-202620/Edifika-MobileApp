@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../core/events/data_changes.dart';
 import '../core/network/api_client.dart';
+import '../core/push/push_messaging.dart';
 import '../core/storage/session_storage.dart';
 import '../features/announcements/data/announcements_repository_impl.dart';
 import '../features/announcements/domain/announcements_repository.dart';
@@ -13,8 +14,10 @@ import '../features/forum/data/forum_repository_impl.dart';
 import '../features/forum/domain/forum_repository.dart';
 import '../features/iot/data/iot_repository_impl.dart';
 import '../features/iot/domain/iot_repository.dart';
+import '../features/notifications/data/device_tokens_repository_impl.dart';
 import '../features/notifications/data/notifications_repository_impl.dart';
 import '../features/notifications/domain/notifications_repository.dart';
+import '../features/notifications/presentation/push_registration.dart';
 import '../features/payments/data/payments_repository_impl.dart';
 import '../features/payments/domain/payments_repository.dart';
 import '../features/profile/data/profile_repository_impl.dart';
@@ -40,10 +43,16 @@ class AppDependencies {
     required this.announcements,
     required this.profile,
     required this.iot,
+    required this.pushRegistration,
   });
 
   /// `httpAdapter` solo se usa en pruebas (respuestas HTTP simuladas).
-  factory AppDependencies.create({SessionStorage? session, HttpClientAdapter? httpAdapter}) {
+  /// `push` llega ya inicializado desde `main` (Firebase es asíncrono).
+  factory AppDependencies.create({
+    SessionStorage? session,
+    HttpClientAdapter? httpAdapter,
+    PushMessaging push = const DisabledPushMessaging(),
+  }) {
     final storage = session ?? SecureSessionStorage();
     final expired = StreamController<void>.broadcast();
     final Dio dio = createApiClient(session: storage, onUnauthorized: () => expired.add(null));
@@ -63,8 +72,12 @@ class AppDependencies {
       announcements: AnnouncementsRepositoryImpl(dio, changes),
       profile: ProfileRepositoryImpl(dio),
       iot: IotRepositoryImpl(dio),
+      pushRegistration: PushRegistration(push: push, tokens: DeviceTokensRepositoryImpl(dio), changes: changes),
     );
   }
+
+  /// Registra el token FCM del usuario con sesión (`POST /device-tokens`).
+  final PushRegistration pushRegistration;
 
   final SessionStorage session;
 
