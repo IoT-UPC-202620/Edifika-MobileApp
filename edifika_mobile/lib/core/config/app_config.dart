@@ -17,4 +17,17 @@ class AppConfig {
 
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 15);
+
+  /// Llave pública de Culqi (`pk_test_…` / `pk_live_…`) para tokenizar
+  /// tarjetas desde el teléfono. Vacía = modo de prueba: se envía
+  /// `sim_<número>` y el microservicio Payment debe correr con
+  /// `PAYMENT_GATEWAY_PROVIDER=simulated`.
+  ///
+  /// `flutter run --dart-define=CULQI_PUBLIC_KEY=pk_test_xxx`
+  static const String culqiPublicKey = String.fromEnvironment('CULQI_PUBLIC_KEY');
+
+  static const String culqiTokensUrl = String.fromEnvironment(
+    'CULQI_TOKENS_URL',
+    defaultValue: 'https://secure.culqi.com/v2/tokens',
+  );
 }

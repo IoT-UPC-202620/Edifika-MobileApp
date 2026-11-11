@@ -13,6 +13,7 @@ import '../../auth/presentation/residence_gate.dart';
 import '../../residential/domain/residence.dart';
 import '../domain/payment_models.dart';
 import 'account_cubits.dart';
+import 'pay_debt_screen.dart';
 
 /// Mockup 03 · Mis deudas (pestaña Cuenta).
 class DebtsScreen extends StatelessWidget {
@@ -77,7 +78,13 @@ class _DebtsView extends StatelessWidget {
                     const EmptyView(message: 'No tienes deudas pendientes.', icon: Icons.verified_outlined)
                   else
                     for (final debt in state.debts) ...[
-                      _DebtCard(debt: debt),
+                      _DebtCard(
+                        debt: debt,
+                        onPay: () async {
+                          final paid = await context.push<bool>('/account/pay', extra: PayDebtArgs(debt: debt));
+                          if (paid == true) await cubit.load(residence.unit?.id);
+                        },
+                      ),
                       const SizedBox(height: AppSpacing.md),
                     ],
                   const SizedBox(height: AppSpacing.md),
@@ -96,9 +103,10 @@ class _DebtsView extends StatelessWidget {
 }
 
 class _DebtCard extends StatelessWidget {
-  const _DebtCard({required this.debt});
+  const _DebtCard({required this.debt, required this.onPay});
 
   final Debt debt;
+  final VoidCallback onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +143,15 @@ class _DebtCard extends StatelessWidget {
           Text(
             overdue ? 'La fecha de vencimiento ya pasó.' : 'Aún dentro del plazo de pago.',
             style: textTheme.bodySmall?.copyWith(color: overdue ? AppColors.error : null),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: onPay,
+              icon: const Icon(Icons.payments_outlined),
+              label: Text('Pagar ${Formatters.money(debt.amount, debt.currency)}'),
+            ),
           ),
         ],
       ),

@@ -48,6 +48,7 @@ class _EdifikaAppState extends State<EdifikaApp> {
         RepositoryProvider.value(value: deps.auth),
         RepositoryProvider.value(value: deps.residential),
         RepositoryProvider.value(value: deps.payments),
+        RepositoryProvider.value(value: deps.cardTokenizer),
         RepositoryProvider.value(value: deps.reservations),
         RepositoryProvider.value(value: deps.forum),
         RepositoryProvider.value(value: deps.notifications),

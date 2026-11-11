@@ -15,7 +15,9 @@ import '../features/iot/data/iot_repository_impl.dart';
 import '../features/iot/domain/iot_repository.dart';
 import '../features/notifications/data/notifications_repository_impl.dart';
 import '../features/notifications/domain/notifications_repository.dart';
+import '../features/payments/data/culqi_card_tokenizer.dart';
 import '../features/payments/data/payments_repository_impl.dart';
+import '../features/payments/domain/card_payment.dart';
 import '../features/payments/domain/payments_repository.dart';
 import '../features/profile/data/profile_repository_impl.dart';
 import '../features/profile/domain/profile_repository.dart';
@@ -34,6 +36,7 @@ class AppDependencies {
     required this.auth,
     required this.residential,
     required this.payments,
+    required this.cardTokenizer,
     required this.reservations,
     required this.forum,
     required this.notifications,
@@ -56,7 +59,8 @@ class AppDependencies {
       dataChanges: changes,
       auth: AuthRepositoryImpl(dio, storage),
       residential: ResidentialRepositoryImpl(dio),
-      payments: PaymentsRepositoryImpl(dio),
+      payments: PaymentsRepositoryImpl(dio, changes),
+      cardTokenizer: CulqiCardTokenizer(),
       reservations: ReservationsRepositoryImpl(dio, changes),
       forum: ForumRepositoryImpl(dio, changes),
       notifications: NotificationsRepositoryImpl(dio, changes),
@@ -77,6 +81,9 @@ class AppDependencies {
   final AuthRepository auth;
   final ResidentialRepository residential;
   final PaymentsRepository payments;
+
+  /// Tokeniza tarjetas con Culqi (o simula el token sin llave pública).
+  final CardTokenizer cardTokenizer;
   final ReservationsRepository reservations;
   final ForumRepository forum;
   final NotificationsRepository notifications;
