@@ -32,9 +32,11 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
   userId: (json['userId'] as num).toInt(),
   amount: (json['amount'] as num).toDouble(),
   currency: json['currency'] as String? ?? 'PEN',
-  paymentDate: json['paymentDate'] as String,
+  paymentDate: json['paymentDate'] as String?,
   paymentMethod: json['paymentMethod'] as String? ?? '',
   status: json['status'] as String,
+  declineReason: json['declineReason'] as String?,
+  declineMessage: json['declineMessage'] as String?,
 );
 
 Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
@@ -46,4 +48,6 @@ Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'paymentDate': instance.paymentDate,
   'paymentMethod': instance.paymentMethod,
   'status': instance.status,
+  'declineReason': instance.declineReason,
+  'declineMessage': instance.declineMessage,
 };

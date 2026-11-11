@@ -65,14 +65,16 @@ abstract class PaymentsState with _$PaymentsState {
   const PaymentsState._();
 
   List<int> get years {
-    final set = {for (final p in payments) DateTime.tryParse(p.paymentDate)?.year}..remove(null);
+    final set = {for (final p in payments) p.paidAt?.year}..remove(null);
     return set.cast<int>().toList()..sort((a, b) => b.compareTo(a));
   }
 
+  /// Los pagos sin fecha (en revisión o rechazados) se muestran siempre: son
+  /// los más recientes y el residente necesita verlos.
   List<Payment> get visible =>
-      year == null ? payments : payments.where((p) => DateTime.tryParse(p.paymentDate)?.year == year).toList();
+      year == null ? payments : payments.where((p) => p.paidAt == null || p.paidAt!.year == year).toList();
 
-  Payment? get lastConfirmed => payments.where((p) => p.status.toUpperCase() == 'PAID').firstOrNull;
+  Payment? get lastConfirmed => payments.where((p) => p.isConfirmed).firstOrNull;
 
   String conceptOf(Payment payment) => conceptByDebtId[payment.debtId] ?? 'Pago de deuda #${payment.debtId}';
 }
@@ -89,7 +91,7 @@ class PaymentsCubit extends Cubit<PaymentsState> {
       final paymentsFuture = _payments.getPaymentsByUser(userId);
       final debtsFuture = unitId == null ? Future.value(<Debt>[]) : _payments.getDebtsByUnit(unitId);
       await Future.wait([paymentsFuture, debtsFuture]);
-      final payments = (await paymentsFuture)..sort((a, b) => b.paymentDate.compareTo(a.paymentDate));
+      final payments = (await paymentsFuture)..sort(_newestFirst);
       final concepts = {for (final d in await debtsFuture) d.id: d.description};
       final years = PaymentsState(payments: payments).years;
       emit(PaymentsState(
@@ -104,4 +106,15 @@ class PaymentsCubit extends Cubit<PaymentsState> {
   }
 
   void selectYear(int? year) => emit(state.copyWith(year: year));
+
+  /// Sin fecha (en revisión / rechazado) primero; luego por fecha y por id.
+  static int _newestFirst(Payment a, Payment b) {
+    final da = a.paidAt;
+    final db = b.paidAt;
+    if (da == null && db == null) return b.id.compareTo(a.id);
+    if (da == null) return -1;
+    if (db == null) return 1;
+    final byDate = db.compareTo(da);
+    return byDate != 0 ? byDate : b.id.compareTo(a.id);
+  }
 }

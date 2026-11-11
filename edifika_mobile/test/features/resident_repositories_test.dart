@@ -107,6 +107,33 @@ void main() {
       expect(payments.single.paymentMethod, 'YAPE');
     });
 
+    test('pagos del microservicio: paymentDate null y estado CONFIRMED', () async {
+      adapter.routes['GET /api/v1/payments/user/2'] = const FakeRoute(200, [
+        {
+          'id': 15, 'debtId': 1, 'userId': 2, 'amount': 250.0, 'currency': 'PEN', //
+          'paymentDate': '2026-06-10T15:00:00.000+00:00', 'paymentMethod': 'CULQI', 'status': 'CONFIRMED',
+        },
+        {
+          'id': 16, 'debtId': 2, 'userId': 2, 'amount': 120.0, 'currency': 'PEN', //
+          'paymentDate': null, 'paymentMethod': 'VOUCHER', 'status': 'PENDING_VERIFICATION',
+        },
+        {
+          'id': 17, 'debtId': 3, 'userId': 2, 'amount': 90.0, 'currency': 'PEN', 'paymentDate': null, //
+          'paymentMethod': 'CULQI', 'status': 'REJECTED', 'declineReason': 'INSUFFICIENT_FUNDS',
+          'declineMessage': 'La tarjeta no tiene fondos suficientes.',
+        },
+      ]);
+
+      final payments = await PaymentsRepositoryImpl(dio).getPaymentsByUser(2);
+
+      expect(payments.map((p) => p.isConfirmed), [true, false, false]);
+      expect(payments[0].paidAt?.year, 2026);
+      expect(payments[1].paymentDate, isNull);
+      expect(payments[1].isInReview, isTrue);
+      expect(payments[2].isRejected, isTrue);
+      expect(payments[2].declineMessage, 'La tarjeta no tiene fondos suficientes.');
+    });
+
     test('Debt.isOverdue: pendiente y con fecha vencida', () {
       final debt = Debt.fromJson(_debt);
 
@@ -184,6 +211,34 @@ void main() {
       final posts = await ForumRepositoryImpl(dio).getPosts();
 
       expect(posts.single.title, 'Mantenimiento del ascensor');
+    });
+
+    test('posts del microservicio: recorre las páginas hasta last', () async {
+      Map<String, Object> page(int id, {required bool last}) => {
+            'content': [
+              {'id': id, 'title': 'Tema $id', 'content': 'Contenido del tema', 'residentId': 2},
+            ],
+            'last': last,
+          };
+      adapter.routes['GET /api/v1/posts?page=0&size=50'] = FakeRoute(200, page(1, last: false));
+      adapter.routes['GET /api/v1/posts?page=1&size=50'] = FakeRoute(200, page(2, last: true));
+
+      final posts = await ForumRepositoryImpl(dio).getPosts();
+
+      expect(posts.map((p) => p.id), [1, 2]);
+      expect(adapter.requests, hasLength(2));
+    });
+
+    test('notificaciones del microservicio usan status UNREAD/READ', () async {
+      adapter.routes['GET /api/v1/notifications/user/2'] = const FakeRoute(200, [
+        {'id': 1, 'userId': 2, 'title': 'A', 'content': 'a', 'status': 'UNREAD', 'createdAt': '2026-07-10T20:00:00.000+00:00'},
+        {'id': 2, 'userId': 2, 'title': 'B', 'content': 'b', 'status': 'READ'},
+        {'id': 3, 'userId': 2, 'title': 'C', 'content': 'c', 'status': 'ARCHIVED'},
+      ]);
+
+      final list = await NotificationsRepositoryImpl(dio).getByUser(2);
+
+      expect(list.map((n) => n.read), [false, true, true]);
     });
 
     test('notificaciones del usuario y marcar como leída', () async {

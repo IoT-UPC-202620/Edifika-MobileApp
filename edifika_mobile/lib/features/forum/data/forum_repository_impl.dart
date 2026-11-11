@@ -12,11 +12,27 @@ class ForumRepositoryImpl implements ForumRepository {
   final Dio _dio;
   final DataChanges? _changes;
 
-  /// La fake API responde `{ content: [...] }` (Page de Spring).
+  /// El microservicio Forum pagina (`Page<PostResource>`, 10 por defecto, más
+  /// recientes primero). Se recorren las páginas hasta `last: true`. La fake
+  /// API responde `{ content: [...] }` sin `last`: se toma como única página.
+  static const int _pageSize = 50;
+  static const int _maxPages = 20;
+
   @override
   Future<List<Post>> getPosts() => guardApiCall(() async {
-        final response = await _dio.get<Object>(ApiEndpoints.posts);
-        return parseList(response.data, Post.fromJson);
+        final posts = <Post>[];
+        for (var page = 0; page < _maxPages; page++) {
+          final response = await _dio.get<Object>(
+            ApiEndpoints.posts,
+            queryParameters: {'page': page, 'size': _pageSize},
+          );
+          final data = response.data;
+          final batch = parseList(data, Post.fromJson);
+          posts.addAll(batch);
+          final isLast = data is! Map<String, dynamic> || data['last'] != false;
+          if (isLast || batch.isEmpty) break;
+        }
+        return posts;
       });
 
   @override

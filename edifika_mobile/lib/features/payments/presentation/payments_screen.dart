@@ -129,14 +129,26 @@ class _PaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final confirmed = payment.status.toUpperCase() == 'PAID';
+    final confirmed = payment.isConfirmed;
+    final (statusLabel, statusTone) = switch (payment) {
+      Payment(isConfirmed: true) => ('Confirmado', StatusTone.success),
+      Payment(isRejected: true) => ('Rechazado', StatusTone.danger),
+      Payment(isInReview: true) => ('En revisión', StatusTone.pending),
+      _ => (payment.status, StatusTone.pending),
+    };
+    final paidAt = payment.paidAt;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(child: Text(Formatters.date(payment.paymentDate), style: textTheme.bodyMedium)),
+              Expanded(
+                child: Text(
+                  paidAt == null ? (confirmed ? '—' : 'Sin confirmar') : Formatters.date(payment.paymentDate!),
+                  style: textTheme.bodyMedium,
+                ),
+              ),
               Text(Formatters.money(payment.amount, payment.currency), style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             ],
           ),
@@ -145,14 +157,15 @@ class _PaymentCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              StatusChip(
-                confirmed ? 'Confirmado' : payment.status,
-                tone: confirmed ? StatusTone.success : StatusTone.pending,
-              ),
+              StatusChip(statusLabel, tone: statusTone),
               const SizedBox(width: AppSpacing.sm),
               Text(_methodLabel(payment.paymentMethod), style: textTheme.bodySmall),
             ],
           ),
+          if (payment.isRejected && (payment.declineMessage ?? '').isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(payment.declineMessage!, style: textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+          ],
           const Divider(height: AppSpacing.xxl),
           // Comprobantes: el diseño los muestra, pero la fake API no los expone.
           Row(
@@ -163,7 +176,10 @@ class _PaymentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text('P-${payment.paymentDate.replaceAll('-', '')}-${payment.id}', style: textTheme.bodySmall),
+          Text(
+            paidAt == null ? 'P-${payment.id}' : 'P-${Formatters.apiDate(paidAt).replaceAll('-', '')}-${payment.id}',
+            style: textTheme.bodySmall,
+          ),
         ],
       ),
     );
@@ -173,7 +189,9 @@ class _PaymentCard extends StatelessWidget {
         'YAPE' => 'Yape',
         'PLIN' => 'Plin',
         'TRANSFER' || 'BANK_TRANSFER' => 'Transferencia bancaria',
-        'CARD' => 'Tarjeta',
+        'CARD' || 'CULQI' => 'Tarjeta',
+        'VOUCHER' => 'Voucher',
+        'MANUAL' => 'Registro manual',
         'CASH' => 'Efectivo',
         '' => 'Método no indicado',
         _ => method,
