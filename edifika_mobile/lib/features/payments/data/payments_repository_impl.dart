@@ -3,8 +3,9 @@ import 'package:dio/dio.dart';
 import '../../../core/config/api_endpoints.dart';
 import '../../../core/events/data_changes.dart';
 import '../../../core/network/api_client.dart';
-import '../domain/card_payment.dart';
+import '../domain/payment_method.dart';
 import '../domain/payment_models.dart';
+import '../domain/payment_result.dart';
 import '../domain/payments_repository.dart';
 
 class PaymentsRepositoryImpl implements PaymentsRepository {
@@ -26,23 +27,20 @@ class PaymentsRepositoryImpl implements PaymentsRepository {
       });
 
   @override
-  Future<Payment> payDebt({
+  Future<PaymentResult> payDebt({
     required int debtId,
-    required PaymentMethod method,
     required String idempotencyKey,
+    PaymentMethod method = PaymentMethod.culqi,
     String? culqiToken,
   }) =>
       guardApiCall(() async {
         final response = await _dio.post<Map<String, dynamic>>(
           ApiEndpoints.payments,
+          data: {'debtId': debtId, 'paymentMethod': method.apiValue, 'culqiToken': ?culqiToken},
           options: Options(headers: {'Idempotency-Key': idempotencyKey}),
-          data: {
-            'debtId': debtId,
-            'paymentMethod': method.apiValue,
-            'culqiToken': ?culqiToken,
-          },
         );
+        // Deudas, inicio y pagos se recargan solos.
         _changes?.notify();
-        return Payment.fromJson(response.data!);
+        return PaymentResult.fromJson(response.data!);
       });
 }

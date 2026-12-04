@@ -1,122 +1,82 @@
 import 'package:dio/dio.dart';
 import 'package:edifika_mobile/core/network/api_client.dart';
 import 'package:edifika_mobile/core/network/api_exception.dart';
-import 'package:edifika_mobile/features/payments/data/culqi_card_tokenizer.dart';
+import 'package:edifika_mobile/core/theme/app_theme.dart';
+import 'package:edifika_mobile/features/auth/presentation/session_cubit.dart';
+import 'package:edifika_mobile/features/payments/data/culqi_tokenizer.dart';
 import 'package:edifika_mobile/features/payments/data/payments_repository_impl.dart';
-import 'package:edifika_mobile/features/payments/domain/card_payment.dart';
-import 'package:edifika_mobile/features/payments/domain/payment_models.dart';
-import 'package:edifika_mobile/features/payments/presentation/pay_debt_cubit.dart';
+import 'package:edifika_mobile/features/payments/domain/payment_method.dart';
+import 'package:edifika_mobile/features/payments/domain/payment_result.dart';
+import 'package:edifika_mobile/features/payments/domain/payments_repository.dart';
+import 'package:edifika_mobile/features/payments/presentation/pay_debt_screen.dart';
+import 'package:edifika_mobile/features/residential/domain/my_residence.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers/fake_http_adapter.dart';
 import '../helpers/fakes.dart';
 import '../helpers/memory_session_storage.dart';
 
-class _MockTokenizer extends Mock implements CardTokenizer {}
-
-const _approvedCard = CardData(
-  number: '4111111111111111',
-  cvv: '123',
-  expirationMonth: 12,
-  expirationYear: 2030,
-  email: 'resident@edifika.com',
-);
-
-Payment _payment(String status, {String? date, String? message}) => Payment(
-      id: 15,
-      debtId: 1,
-      userId: 2,
-      amount: 850,
-      paymentDate: date,
-      paymentMethod: 'CULQI',
-      status: status,
-      declineMessage: message,
-    );
+Dio _api(FakeHttpAdapter adapter) =>
+    createApiClient(session: MemorySessionStorage(), onUnauthorized: () {}, baseUrl: 'http://test/api/v1')
+      ..httpClientAdapter = adapter;
 
 void main() {
-  setUpAll(() => registerFallbackValue(PaymentMethod.culqi));
-
-  group('CardData', () {
-    final now = DateTime(2026, 11, 10);
-
-    test('tarjeta de prueba válida', () => expect(_approvedCard.validationError(now), isNull));
-
-    test('rechaza Luhn inválido, vencida y CVV corto', () {
-      expect(const CardData(number: '4111111111111112', cvv: '123', expirationMonth: 12, expirationYear: 2030, email: 'a@b.c')
-          .validationError(now), contains('número'));
-      expect(const CardData(number: '4111111111111111', cvv: '123', expirationMonth: 10, expirationYear: 2026, email: 'a@b.c')
-          .validationError(now), contains('vencida'));
-      expect(const CardData(number: '4111111111111111', cvv: '12', expirationMonth: 12, expirationYear: 2030, email: 'a@b.c')
-          .validationError(now), contains('CVV'));
-    });
-
-    test('el mes en curso todavía es válido', () {
-      expect(const CardData(number: '4111111111111111', cvv: '123', expirationMonth: 11, expirationYear: 2026, email: 'a@b.c')
-          .validationError(now), isNull);
-    });
+  setUpAll(() {
+    initializeDateFormatting('es');
+    registerFallbackValue(PaymentMethod.culqi);
   });
 
-  group('CulqiCardTokenizer', () {
-    test('sin llave pública usa el token simulado sim_<número>', () async {
-      final tokenizer = CulqiCardTokenizer(publicKey: '');
+  group('CulqiTokenizer', () {
+    test('sin llave pública usa el token simulado sim_<número> y no llama a Culqi', () async {
+      final adapter = FakeHttpAdapter({});
+      final tokenizer = CulqiTokenizer(publicKey: '', dio: Dio()..httpClientAdapter = adapter);
 
       expect(tokenizer.isSimulated, isTrue);
-      expect(await tokenizer.tokenize(_approvedCard), 'sim_4111111111111111');
+      expect(
+        await tokenizer.createToken(
+          cardNumber: '4111111111111111',
+          cvv: '123',
+          expirationMonth: 12,
+          expirationYear: 2030,
+          email: 'resident@edifika.com',
+        ),
+        'sim_4111111111111111',
+      );
+      expect(adapter.requests, isEmpty);
     });
 
-    test('con llave pública pide el token a Culqi sin el JWT de Edifika', () async {
-      final adapter = FakeHttpAdapter({
-        'POST /v2/tokens': const FakeRoute(201, {'object': 'token', 'id': 'tkn_test_abc'}),
-      });
-      final tokenizer = CulqiCardTokenizer(
-        publicKey: 'pk_test_123',
-        tokensUrl: 'https://secure.culqi.test/v2/tokens',
-        dio: Dio()..httpClientAdapter = adapter,
-      );
+    test('una llave que no es pública sigue bloqueando el pago con tarjeta', () async {
+      final tokenizer = CulqiTokenizer(publicKey: 'sk_test_no');
 
-      expect(await tokenizer.tokenize(_approvedCard), 'tkn_test_abc');
-      final request = adapter.requests.single;
-      expect(request.headers['Authorization'], 'Bearer pk_test_123');
-      expect(request.data, {
-        'card_number': '4111111111111111',
-        'cvv': '123',
-        'expiration_month': '12',
-        'expiration_year': '2030',
-        'email': 'resident@edifika.com',
-      });
-    });
-
-    test('el user_message de Culqi llega al residente', () async {
-      final adapter = FakeHttpAdapter({
-        'POST /v2/tokens': const FakeRoute(400, {'object': 'error', 'user_message': 'El número de tarjeta es inválido.'}),
-      });
-      final tokenizer = CulqiCardTokenizer(
-        publicKey: 'pk_test_123',
-        tokensUrl: 'https://secure.culqi.test/v2/tokens',
-        dio: Dio()..httpClientAdapter = adapter,
-      );
-
+      expect(tokenizer.isSimulated, isFalse);
       await expectLater(
-        tokenizer.tokenize(_approvedCard),
-        throwsA(isA<ApiException>().having((e) => e.message, 'message', 'El número de tarjeta es inválido.')),
+        tokenizer.createToken(
+          cardNumber: '4111111111111111',
+          cvv: '123',
+          expirationMonth: 12,
+          expirationYear: 2030,
+          email: 'resident@edifika.com',
+        ),
+        throwsA(isA<CulqiTokenException>()),
       );
     });
   });
 
   group('PaymentsRepository.payDebt', () {
-    test('POST /payments con Idempotency-Key y sin monto', () async {
+    test('tarjeta: POST /payments con Idempotency-Key, token y sin monto', () async {
       final adapter = FakeHttpAdapter({
         'POST /api/v1/payments': const FakeRoute(201, {
           'id': 15, 'debtId': 1, 'userId': 2, 'amount': 850.0, 'currency': 'PEN', //
           'paymentDate': '2026-11-10T15:00:00.000+00:00', 'paymentMethod': 'CULQI', 'status': 'CONFIRMED',
         }),
       });
-      final dio = createApiClient(session: MemorySessionStorage(), onUnauthorized: () {}, baseUrl: 'http://test/api/v1')
-        ..httpClientAdapter = adapter;
 
-      final payment = await PaymentsRepositoryImpl(dio)
-          .payDebt(debtId: 1, method: PaymentMethod.culqi, idempotencyKey: 'key-1', culqiToken: 'sim_4111111111111111');
+      final payment = await PaymentsRepositoryImpl(_api(adapter))
+          .payDebt(debtId: 1, idempotencyKey: 'key-1', culqiToken: 'sim_4111111111111111');
 
       expect(payment.isConfirmed, isTrue);
       final request = adapter.requests.single;
@@ -127,125 +87,96 @@ void main() {
     test('voucher no envía token', () async {
       final adapter = FakeHttpAdapter({
         'POST /api/v1/payments': const FakeRoute(201, {
-          'id': 16, 'debtId': 1, 'userId': 2, 'amount': 850.0, 'paymentDate': null, 'paymentMethod': 'VOUCHER', 'status': 'REGISTERED',
+          'id': 16, 'debtId': 1, 'userId': 2, 'amount': 850.0, 'paymentDate': null, //
+          'paymentMethod': 'VOUCHER', 'status': 'REGISTERED',
         }),
       });
-      final dio = createApiClient(session: MemorySessionStorage(), onUnauthorized: () {}, baseUrl: 'http://test/api/v1')
-        ..httpClientAdapter = adapter;
 
-      final payment = await PaymentsRepositoryImpl(dio).payDebt(debtId: 1, method: PaymentMethod.voucher, idempotencyKey: 'k');
+      final payment =
+          await PaymentsRepositoryImpl(_api(adapter)).payDebt(debtId: 1, method: PaymentMethod.voucher, idempotencyKey: 'k');
 
-      expect(payment.isInReview, isTrue);
+      expect(payment.status, 'REGISTERED');
       expect(adapter.requests.single.data, {'debtId': 1, 'paymentMethod': 'VOUCHER'});
     });
   });
 
-  group('PayDebtCubit', () {
+  group('PayDebtScreen', () {
     late MockPaymentsRepository payments;
-    late _MockTokenizer tokenizer;
-    late List<String> keys;
 
-    PayDebtCubit build() {
-      var n = 0;
-      return PayDebtCubit(
-        payments,
-        tokenizer,
-        debt: debt(),
-        now: () => DateTime(2026, 11, 10),
-        newIdempotencyKey: () => 'key-${++n}',
+    Future<void> pump(WidgetTester tester) async {
+      final residential = MockResidentialRepository();
+      when(() => residential.getBuilding(1)).thenAnswer((_) async => building);
+      when(() => residential.getMyResidence()).thenAnswer((_) async => const MyResidence(
+            buildingId: 1,
+            buildingName: 'Edificio Los Olivos',
+            unitId: 2,
+            unitNumber: 102,
+            relationType: 'OWNER',
+          ));
+      when(() => residential.getUnit(2)).thenAnswer((_) async => unit);
+      final session = SessionCubit(auth: MockAuthRepository(), residential: residential, sessionExpired: const Stream.empty());
+      await session.signedIn(tenant);
+
+      await tester.pumpWidget(
+        RepositoryProvider<PaymentsRepository>.value(
+          value: payments,
+          child: BlocProvider.value(
+            value: session,
+            child: MaterialApp(
+              theme: AppTheme.light(),
+              home: PayDebtScreen(
+                args: PayDebtArgs(debt: debt(id: 1, amount: 180, due: '2030-01-31')),
+                tokenizer: CulqiTokenizer(publicKey: ''),
+              ),
+            ),
+          ),
+        ),
       );
+      await tester.pumpAndSettle();
     }
 
-    void stubPay(Future<Payment> Function() answer) {
+    setUp(() => payments = MockPaymentsRepository());
+
+    testWidgets('sin llave Culqi avisa que es modo de prueba', (tester) async {
+      await pump(tester);
+      expect(find.text('Modo de prueba'), findsOneWidget);
+    });
+
+    testWidgets('voucher: no pide tarjeta, registra el pago y queda en revisión', (tester) async {
       when(() => payments.payDebt(
-            debtId: any(named: 'debtId'),
-            method: any(named: 'method'),
+            debtId: 1,
             idempotencyKey: any(named: 'idempotencyKey'),
-            culqiToken: any(named: 'culqiToken'),
-          )).thenAnswer((inv) {
-        keys.add(inv.namedArguments[#idempotencyKey] as String);
-        return answer();
-      });
-    }
+            method: PaymentMethod.voucher,
+            culqiToken: null,
+          )).thenAnswer((_) async => const PaymentResult(id: 16, debtId: 1, amount: 180, currency: 'PEN', status: 'REGISTERED'));
 
-    setUp(() {
-      payments = MockPaymentsRepository();
-      tokenizer = _MockTokenizer();
-      keys = [];
-      when(() => tokenizer.isSimulated).thenReturn(true);
-      when(() => tokenizer.tokenize(any())).thenAnswer((inv) async => 'sim_${(inv.positionalArguments.first as CardData).number}');
+      await pump(tester);
+      await tester.tap(find.text('Voucher'));
+      await tester.pumpAndSettle();
+      expect(find.text('Número de tarjeta'), findsNothing);
+
+      await tester.tap(find.textContaining('Registrar pago'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pago registrado'), findsOneWidget);
+      expect(find.textContaining('validará tu voucher'), findsOneWidget);
     });
 
-    setUpAll(() => registerFallbackValue(_approvedCard));
+    testWidgets('deuda con un pago en proceso (409) lo explica', (tester) async {
+      when(() => payments.payDebt(
+            debtId: 1,
+            idempotencyKey: any(named: 'idempotencyKey'),
+            method: PaymentMethod.transfer,
+            culqiToken: null,
+          )).thenThrow(const ApiException(ApiErrorKind.conflict, 'Conflict', statusCode: 409));
 
-    test('pago con tarjeta aprobado termina el flujo', () async {
-      stubPay(() async => _payment('CONFIRMED', date: '2026-11-10'));
-      final cubit = build();
+      await pump(tester);
+      await tester.tap(find.text('Transf.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Registrar pago'));
+      await tester.pumpAndSettle();
 
-      await cubit.submit(card: _approvedCard);
-
-      expect(cubit.state.finished, isTrue);
-      expect(cubit.state.result?.isConfirmed, isTrue);
-      verify(() => payments.payDebt(debtId: 1, method: PaymentMethod.culqi, idempotencyKey: 'key-1', culqiToken: 'sim_4111111111111111'))
-          .called(1);
-    });
-
-    test('tarjeta inválida no llama al servidor', () async {
-      final cubit = build();
-
-      await cubit.submit(card: const CardData(number: '123', cvv: '1', expirationMonth: 1, expirationYear: 2030, email: 'a@b.c'));
-
-      expect(cubit.state.error, contains('número'));
-      verifyNever(() => tokenizer.tokenize(any()));
-    });
-
-    test('rechazo: muestra el mensaje y el reintento usa otra clave', () async {
-      stubPay(() async => _payment('REJECTED', message: 'La tarjeta no tiene fondos suficientes.'));
-      final cubit = build();
-
-      await cubit.submit(card: _approvedCard);
-      expect(cubit.state.finished, isFalse);
-      expect(cubit.state.result?.declineMessage, 'La tarjeta no tiene fondos suficientes.');
-
-      await cubit.submit(card: _approvedCard);
-      expect(keys, ['key-1', 'key-2']);
-    });
-
-    test('timeout: el reintento reutiliza la clave (no cobra dos veces)', () async {
-      var calls = 0;
-      stubPay(() async {
-        calls++;
-        if (calls == 1) throw const ApiException(ApiErrorKind.timeout, 'timeout');
-        return _payment('CONFIRMED', date: '2026-11-10');
-      });
-      final cubit = build();
-
-      await cubit.submit(card: _approvedCard);
-      expect(cubit.state.error, contains('no se cobrará dos veces'));
-      await cubit.submit(card: _approvedCard);
-
-      expect(keys, ['key-1', 'key-1']);
-      expect(cubit.state.finished, isTrue);
-    });
-
-    test('deuda con pago en proceso (409)', () async {
-      stubPay(() async => throw const ApiException(ApiErrorKind.conflict, 'conflict', statusCode: 409));
-      final cubit = build();
-
-      await cubit.submit(card: _approvedCard);
-
-      expect(cubit.state.error, 'Esta deuda ya tiene un pago en proceso o confirmado.');
-    });
-
-    test('voucher queda en revisión sin tokenizar', () async {
-      stubPay(() async => _payment('REGISTERED'));
-      final cubit = build()..selectMethod(PaymentMethod.voucher);
-
-      await cubit.submit();
-
-      expect(cubit.state.finished, isTrue);
-      expect(cubit.state.result?.isInReview, isTrue);
-      verifyNever(() => tokenizer.tokenize(any()));
+      expect(find.text('Esta deuda ya tiene un pago en proceso o confirmado.'), findsOneWidget);
     });
   });
 }

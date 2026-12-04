@@ -115,7 +115,7 @@ Las rutas ([`api_endpoints.dart`](lib/core/config/api_endpoints.dart)) son las m
 
 ### Pagos con tarjeta (Culqi)
 
-"Mis deudas → Pagar" llama a `POST /payments` del microservicio Payment con un `Idempotency-Key` por intento (reintentar tras un corte de red no cobra dos veces).
+"Mis deudas → Pagar" (solo propietarios) llama a `POST /payments` del microservicio Payment con un `Idempotency-Key` por intento (reintentar tras un corte de red no cobra dos veces). Además de tarjeta se puede registrar un **voucher** o una **transferencia**: no piden tarjeta y quedan en revisión hasta que la administración los valide.
 
 | `CULQI_PUBLIC_KEY` | Comportamiento |
 |---|---|

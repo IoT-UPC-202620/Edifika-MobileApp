@@ -24,16 +24,19 @@ class DebtsScreen extends StatelessWidget {
     return ResidenceGate(
       builder: (context, user, residence) => BlocProvider(
         create: (context) => DebtsCubit(context.read())..load(residence.unit?.id),
-        child: _DebtsView(residence: residence),
+        child: _DebtsView(residence: residence, canPay: user.isOwner),
       ),
     );
   }
 }
 
 class _DebtsView extends StatelessWidget {
-  const _DebtsView({required this.residence});
+  const _DebtsView({required this.residence, required this.canPay});
 
   final Residence residence;
+
+  /// Solo el propietario paga (el inquilino no tiene pestaña Cuenta).
+  final bool canPay;
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +83,12 @@ class _DebtsView extends StatelessWidget {
                     for (final debt in state.debts) ...[
                       _DebtCard(
                         debt: debt,
-                        onPay: () async {
-                          final paid = await context.push<bool>('/account/pay', extra: PayDebtArgs(debt: debt));
-                          if (paid == true) await cubit.load(residence.unit?.id);
-                        },
+                        onPay: canPay
+                            ? () async {
+                                final paid = await context.push<bool>('/account/pay', extra: PayDebtArgs(debt: debt));
+                                if (paid == true) await cubit.load(residence.unit?.id);
+                              }
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -103,10 +108,10 @@ class _DebtsView extends StatelessWidget {
 }
 
 class _DebtCard extends StatelessWidget {
-  const _DebtCard({required this.debt, required this.onPay});
+  const _DebtCard({required this.debt, this.onPay});
 
   final Debt debt;
-  final VoidCallback onPay;
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -144,15 +149,14 @@ class _DebtCard extends StatelessWidget {
             overdue ? 'La fecha de vencimiento ya pasó.' : 'Aún dentro del plazo de pago.',
             style: textTheme.bodySmall?.copyWith(color: overdue ? AppColors.error : null),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.icon(
+          if (onPay != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
               onPressed: onPay,
-              icon: const Icon(Icons.payments_outlined),
-              label: Text('Pagar ${Formatters.money(debt.amount, debt.currency)}'),
+              icon: const Icon(Icons.credit_card),
+              label: Text('Pagar ${Formatters.money(debt.amount, 'PEN')}'),
             ),
-          ),
+          ],
         ],
       ),
     );
