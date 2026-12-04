@@ -58,7 +58,7 @@ class AppDependencies {
       dataChanges: changes,
       auth: AuthRepositoryImpl(dio, storage),
       residential: ResidentialRepositoryImpl(dio),
-      payments: PaymentsRepositoryImpl(dio),
+      payments: PaymentsRepositoryImpl(dio, changes),
       reservations: ReservationsRepositoryImpl(dio, changes),
       forum: ForumRepositoryImpl(dio, changes),
       notifications: NotificationsRepositoryImpl(dio, changes),
@@ -80,6 +80,7 @@ class AppDependencies {
   final AuthRepository auth;
   final ResidentialRepository residential;
   final PaymentsRepository payments;
+
   final ReservationsRepository reservations;
   final ForumRepository forum;
   final NotificationsRepository notifications;

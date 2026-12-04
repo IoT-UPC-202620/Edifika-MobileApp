@@ -21,6 +21,8 @@ class AppConfig {
   /// Llave PUBLICA de Culqi (pk_test_... / pk_live_...) para tokenizar tarjetas en el cliente.
   /// Se inyecta como API_BASE_URL: `--dart-define=CULQI_PUBLIC_KEY=pk_test_...`
   /// (local/start-mobile.ps1 la toma de android/local.properties). Nunca la llave secreta.
+  /// Vacía = modo de prueba: se envía `sim_<número>` y Payment debe correr con
+  /// `PAYMENT_GATEWAY_PROVIDER=simulated`.
   static const String culqiPublicKey = String.fromEnvironment('CULQI_PUBLIC_KEY');
 
   static const Duration connectTimeout = Duration(seconds: 10);

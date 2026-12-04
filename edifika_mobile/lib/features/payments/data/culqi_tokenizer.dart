@@ -36,6 +36,11 @@ class CulqiTokenizer {
 
   bool get isConfigured => _publicKey.startsWith('pk_');
 
+  /// Sin llave pública (compilación local o de pruebas): no se llama a Culqi y se envía
+  /// `sim_<número>`, que el microservicio Payment acepta con `PAYMENT_GATEWAY_PROVIDER=simulated`
+  /// (4111… aprobada, 4000040000000008 sin fondos, …). Con `culqi` el backend lo rechaza.
+  bool get isSimulated => _publicKey.isEmpty;
+
   /// Devuelve el id del token (`tkn_...`).
   Future<String> createToken({
     required String cardNumber,
@@ -44,6 +49,7 @@ class CulqiTokenizer {
     required int expirationYear,
     required String email,
   }) async {
+    if (isSimulated) return 'sim_$cardNumber';
     if (!isConfigured) {
       throw const CulqiTokenException('Los pagos con tarjeta no están configurados en esta app.');
     }

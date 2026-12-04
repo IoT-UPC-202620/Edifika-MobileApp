@@ -113,6 +113,19 @@ flutter run --dart-define=API_BASE_URL=https://<api-gateway>/api/v1
 
 Las rutas ([`api_endpoints.dart`](lib/core/config/api_endpoints.dart)) son las mismas que usa `environment.ts` del web. El tráfico HTTP sin TLS solo está permitido en **debug** y solo hacia `10.0.2.2`/`localhost`.
 
+### Pagos con tarjeta (Culqi)
+
+"Mis deudas → Pagar" (solo propietarios) llama a `POST /payments` del microservicio Payment con un `Idempotency-Key` por intento (reintentar tras un corte de red no cobra dos veces). Además de tarjeta se puede registrar un **voucher** o una **transferencia**: no piden tarjeta y quedan en revisión hasta que la administración los valide.
+
+| `CULQI_PUBLIC_KEY` | Comportamiento |
+|---|---|
+| vacía (por defecto) | **Modo de prueba**: la app envía `sim_<número>` como token. El microservicio debe correr con `PAYMENT_GATEWAY_PROVIDER=simulated` (`4111 1111 1111 1111` aprueba, `4000 0400 0000 0008` sin fondos). |
+| `pk_test_…` / `pk_live_…` | La tarjeta se tokeniza directo con Culqi (`secure.culqi.com/v2/tokens`); los datos de la tarjeta nunca pasan por el backend de Edifika. |
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 --dart-define=CULQI_PUBLIC_KEY=pk_test_xxx
+```
+
 ## Pantallas
 
 | # Figma | Pantalla | Ruta | Datos |

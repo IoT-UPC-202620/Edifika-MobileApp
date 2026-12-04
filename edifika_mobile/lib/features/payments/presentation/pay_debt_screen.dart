@@ -12,6 +12,7 @@ import '../../../core/widgets/feedback_views.dart';
 import '../../../core/widgets/screen_scaffold.dart';
 import '../../auth/presentation/session_cubit.dart';
 import '../data/culqi_tokenizer.dart';
+import '../domain/payment_method.dart';
 import '../domain/payment_models.dart';
 import '../domain/payment_result.dart';
 import '../domain/payments_repository.dart';
@@ -23,7 +24,7 @@ class PayDebtArgs {
   final Debt debt;
 }
 
-enum _Phase { form, processing, success, rejected, failed }
+enum _Phase { form, processing, success, inReview, rejected, failed }
 
 /// Pagar una deuda con tarjeta (solo OWNER, desde "Mis deudas").
 ///
@@ -52,6 +53,7 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
   late final CulqiTokenizer _tokenizer = widget.tokenizer ?? CulqiTokenizer();
 
   _Phase _phase = _Phase.form;
+  PaymentMethod _method = PaymentMethod.culqi;
   CardBrand _brand = CardBrand.unknown;
   String? _formError;
   String? _resultMessage;
@@ -99,8 +101,9 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
     if (_phase == _Phase.processing) return; // evita doble envio
     // En el reintento tras error de red el formulario no esta montado: sus datos ya se validaron.
     if (_phase == _Phase.form && !(_formKey.currentState?.validate() ?? false)) return;
+    final byCard = _method == PaymentMethod.culqi;
     final expiry = parseExpiry(_expiry.text);
-    if (expiry == null && _token == null) return;
+    if (byCard && expiry == null && _token == null) return;
     setState(() {
       _phase = _Phase.processing;
       _formError = null;
@@ -108,18 +111,29 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
     _attemptKey ??= uuidV4();
 
     try {
-      _token ??= await _tokenizer.createToken(
-        cardNumber: onlyDigits(_number.text),
-        cvv: _cvv.text,
-        expirationMonth: expiry!.$1,
-        expirationYear: expiry.$2,
-        email: _email.text.trim(),
-      );
-      final result = await context
-          .read<PaymentsRepository>()
-          .payDebt(debtId: _debt.id, culqiToken: _token!, idempotencyKey: _attemptKey!);
+      if (byCard) {
+        _token ??= await _tokenizer.createToken(
+          cardNumber: onlyDigits(_number.text),
+          cvv: _cvv.text,
+          expirationMonth: expiry!.$1,
+          expirationYear: expiry.$2,
+          email: _email.text.trim(),
+        );
+      }
+      final result = await context.read<PaymentsRepository>().payDebt(
+            debtId: _debt.id,
+            method: _method,
+            culqiToken: byCard ? _token : null,
+            idempotencyKey: _attemptKey!,
+          );
       if (!mounted) return;
-      if (result.isConfirmed) {
+      if (!byCard && !result.isRejected) {
+        // Voucher / transferencia: quedan registrados hasta que la administración los valide.
+        setState(() {
+          _result = result;
+          _phase = _Phase.inReview;
+        });
+      } else if (result.isConfirmed) {
         _clearCard();
         setState(() {
           _result = result;
@@ -159,7 +173,7 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
         _resultMessage = switch (error.statusCode) {
           _ when network => 'No hay conexión. Revisa tu internet y vuelve a intentarlo: no se cobrará dos veces.',
           502 => 'El procesador de pagos no respondió. Tu pago quedó en verificación; no lo intentes de nuevo.',
-          409 => error.message,
+          409 => 'Esta deuda ya tiene un pago en proceso o confirmado.',
           _ => error.message,
         };
         _canRetrySame = network;
@@ -191,6 +205,7 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
           _Phase.success => _buildSuccess(context),
           _Phase.rejected => _buildRejected(context),
           _Phase.failed => _buildFailed(context),
+          _Phase.inReview => _buildInReview(context),
         },
       ),
     );
@@ -224,6 +239,36 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
         children: [
           _amountCard(context),
           const SizedBox(height: AppSpacing.xl),
+          SegmentedButton<PaymentMethod>(
+            segments: const [
+              ButtonSegment(value: PaymentMethod.culqi, label: Text('Tarjeta'), icon: Icon(Icons.credit_card)),
+              ButtonSegment(value: PaymentMethod.voucher, label: Text('Voucher'), icon: Icon(Icons.receipt_long)),
+              ButtonSegment(value: PaymentMethod.transfer, label: Text('Transf.'), icon: Icon(Icons.account_balance)),
+            ],
+            selected: {_method},
+            onSelectionChanged: processing
+                ? null
+                : (selection) => setState(() {
+                      _method = selection.first;
+                      _formError = null;
+                    }),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          if (_method != PaymentMethod.culqi) ...[
+            InfoBanner(
+              title: _method == PaymentMethod.voucher ? 'Pago con voucher' : 'Pago por transferencia',
+              message: 'Registra el pago y la administración lo validará. La deuda queda en revisión mientras tanto.',
+              icon: Icons.info_outline,
+            ),
+          ] else ...[
+          if (_tokenizer.isSimulated) ...[
+            const InfoBanner(
+              title: 'Modo de prueba',
+              message: 'Esta app no tiene llave de Culqi: la tarjeta no se cobra. Usa 4111 1111 1111 1111 para aprobar.',
+              icon: Icons.science_outlined,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           TextFormField(
             controller: _number,
             enabled: !processing,
@@ -284,6 +329,7 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
             validator: (value) =>
                 RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((value ?? '').trim()) ? null : 'Correo inválido.',
           ),
+          ],
           if (_formError != null) ...[
             const SizedBox(height: AppSpacing.md),
             InfoBanner(title: 'No se pudo validar la tarjeta', message: _formError, icon: Icons.error_outline),
@@ -295,16 +341,47 @@ class _PayDebtScreenState extends State<PayDebtScreen> {
             icon: processing
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.lock_outline),
-            label: Text(processing ? 'Procesando pago…' : 'Pagar ${Formatters.money(_debt.amount, 'PEN')}'),
+            label: Text(switch ((processing, _method)) {
+              (true, _) => 'Procesando pago…',
+              (false, PaymentMethod.culqi) => 'Pagar ${Formatters.money(_debt.amount, 'PEN')}',
+              (false, _) => 'Registrar pago de ${Formatters.money(_debt.amount, 'PEN')}',
+            }),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Los datos de tu tarjeta se envían cifrados directamente a Culqi; Edifika no los guarda.',
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
+          if (_method == PaymentMethod.culqi) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Los datos de tu tarjeta se envían cifrados directamente a Culqi; Edifika no los guarda.',
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _buildInReview(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(Icons.hourglass_top, color: AppColors.primary, size: 72),
+        const SizedBox(height: AppSpacing.lg),
+        Text('Pago registrado', style: textTheme.headlineSmall, textAlign: TextAlign.center),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          'La administración validará tu ${_method == PaymentMethod.voucher ? 'voucher' : 'transferencia'}. '
+          'Verás la deuda como pagada cuando se confirme.',
+          style: textTheme.bodyLarge,
+          textAlign: TextAlign.center,
+        ),
+        if (_result != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text('Operación N.° ${_result!.id}', style: textTheme.bodySmall, textAlign: TextAlign.center),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        FilledButton(onPressed: () => context.pop(true), child: const Text('Volver a mis deudas')),
+      ],
     );
   }
 

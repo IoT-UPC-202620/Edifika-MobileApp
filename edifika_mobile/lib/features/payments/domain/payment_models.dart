@@ -28,18 +28,36 @@ abstract class Debt with _$Debt {
   }
 }
 
+/// `PaymentResource` del microservicio Payment.
+///
+/// `paymentDate` es la fecha de confirmación: llega `null` mientras el pago
+/// está `REGISTERED` o `PENDING_VERIFICATION`, y en los rechazados.
 @freezed
 abstract class Payment with _$Payment {
+  const Payment._();
+
   const factory Payment({
     required int id,
     required int debtId,
     required int userId,
     required double amount,
     @Default('PEN') String currency,
-    required String paymentDate,
+    String? paymentDate,
     @Default('') String paymentMethod,
     required String status,
+    String? declineReason,
+    String? declineMessage,
   }) = _Payment;
 
   factory Payment.fromJson(Map<String, dynamic> json) => _$PaymentFromJson(json);
+
+  /// `CONFIRMED` en el microservicio, `PAID` en la fake API.
+  bool get isConfirmed => const {'CONFIRMED', 'PAID'}.contains(status.toUpperCase());
+
+  bool get isRejected => status.toUpperCase() == 'REJECTED';
+
+  /// Esperando que la administración valide (voucher, transferencia, manual).
+  bool get isInReview => const {'REGISTERED', 'PENDING_VERIFICATION'}.contains(status.toUpperCase());
+
+  DateTime? get paidAt => paymentDate == null ? null : DateTime.tryParse(paymentDate!);
 }

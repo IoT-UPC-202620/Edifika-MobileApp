@@ -21,7 +21,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
-    final route = routes['${options.method} ${options.uri.path}'] ?? const FakeRoute(404, {'message': 'Not found'});
+    // Primero la ruta con query (`GET /x?page=1`), luego solo el path.
+    final withQuery = options.uri.query.isEmpty ? null : routes['${options.method} ${options.uri.path}?${options.uri.query}'];
+    final route =
+        withQuery ?? routes['${options.method} ${options.uri.path}'] ?? const FakeRoute(404, {'message': 'Not found'});
     return ResponseBody.fromString(
       jsonEncode(route.body),
       route.status,
