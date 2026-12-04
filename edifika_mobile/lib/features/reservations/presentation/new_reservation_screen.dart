@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -30,7 +32,11 @@ class NewReservationScreen extends StatelessWidget {
             reservations: args.reservations,
             residentId: user.id,
           );
-          if (args.initialAreaId != null) cubit.selectArea(args.initialAreaId);
+          if (args.initialAreaId != null) {
+            cubit.selectArea(args.initialAreaId);
+          } else {
+            unawaited(cubit.refreshAvailability());
+          }
           return cubit;
         },
         child: BlocListener<NewReservationCubit, NewReservationState>(

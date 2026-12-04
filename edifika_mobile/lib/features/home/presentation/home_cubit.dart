@@ -74,7 +74,7 @@ class HomeCubit extends Cubit<HomeState> with ReloadOnDataChanges<HomeState> {
     try {
       // Se lanzan en paralelo y se esperan por separado para conservar los tipos.
       final debtsFuture = unitId == null ? Future.value(<Debt>[]) : _payments.getDebtsByUnit(unitId);
-      final reservationsFuture = _reservations.getReservations();
+      final reservationsFuture = _reservations.getReservations(residentId: userId);
       final areasFuture = _reservations.getCommonAreas();
       final notificationsFuture = _notifications.getByUser(userId);
       // Future.wait observa los errores de todas; luego cada await ya resolvió.

@@ -51,9 +51,10 @@ class ReservationsCubit extends Cubit<ReservationsState> with ReloadOnDataChange
     }
     try {
       final areasFuture = _repository.getCommonAreas();
-      final reservationsFuture = _repository.getReservations();
+      final reservationsFuture = _repository.getReservations(residentId: userId);
       await Future.wait([areasFuture, reservationsFuture]);
       final all = await reservationsFuture;
+      // El filtro en cliente cubre APIs que ignoran `residentId`.
       final mine = groupReservations(all.where((r) => r.residentId == userId));
       final now = _now();
       emit(state.copyWith(

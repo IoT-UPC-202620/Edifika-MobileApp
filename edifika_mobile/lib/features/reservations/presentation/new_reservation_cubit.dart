@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -27,6 +29,11 @@ abstract class NewReservationState with _$NewReservationState {
     @Default(false) bool submitting,
     String? error,
     ReservationBlock? created,
+
+    /// Cupos libres por hora del área y fecha elegidas, según el servidor
+    /// (`/reservations/availability`). `null` si la API no la expone: entonces
+    /// se calcula con [reservations].
+    Map<int, int>? availability,
   }) = _NewReservationState;
 
   const NewReservationState._();
@@ -38,8 +45,12 @@ abstract class NewReservationState with _$NewReservationState {
   /// Horas del rango elegido: [fromHour, toHour).
   List<int> get hours => [for (var h = fromHour; h < toHour; h++) h];
 
-  Set<int> get takenHours =>
-      areaId == null ? const {} : takenTimeSlots(reservations, commonAreaId: areaId!, date: apiDate);
+  Set<int> get takenHours {
+    if (areaId == null) return const {};
+    final slots = availability;
+    if (slots != null) return {for (final e in slots.entries) if (e.value <= 0) e.key};
+    return takenTimeSlots(reservations, commonAreaId: areaId!, date: apiDate);
+  }
 
   List<int> get conflictingHours => hours.where(takenHours.contains).toList();
 
@@ -89,8 +100,32 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   static DateTime _tomorrow(DateTime now) => DateTime(now.year, now.month, now.day + 1);
 
-  void selectArea(int? id) => emit(state.copyWith(areaId: id, error: null));
-  void selectDate(DateTime date) => emit(state.copyWith(date: date, error: null));
+  void selectArea(int? id) {
+    emit(state.copyWith(areaId: id, error: null, availability: null));
+    unawaited(refreshAvailability());
+  }
+
+  void selectDate(DateTime date) {
+    emit(state.copyWith(date: date, error: null, availability: null));
+    unawaited(refreshAvailability());
+  }
+
+  /// Pide al servidor los cupos del área y fecha actuales. Si la ruta no
+  /// existe (fake API) o falla, se sigue calculando con las reservas locales.
+  Future<void> refreshAvailability() async {
+    final areaId = state.areaId;
+    final date = state.apiDate;
+    if (areaId == null) return;
+    Map<int, int>? slots;
+    try {
+      slots = await _repository.getAvailability(commonAreaId: areaId, date: date);
+    } on ApiException {
+      slots = null;
+    }
+    // El residente pudo cambiar de área o fecha mientras tanto.
+    if (isClosed || state.areaId != areaId || state.apiDate != date) return;
+    emit(state.copyWith(availability: slots));
+  }
 
   void selectFrom(int hour) {
     // Mantiene la duración elegida al mover la hora de inicio.
@@ -137,12 +172,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       }
       final refreshed = await _safeReservations();
       emit(state.copyWith(submitting: false, error: error.message, reservations: refreshed ?? state.reservations));
+      await refreshAvailability();
     }
   }
 
   Future<List<Reservation>?> _safeReservations() async {
     try {
-      return await _repository.getReservations();
+      return await _repository.getReservations(residentId: residentId);
     } on ApiException {
       return null;
     }
