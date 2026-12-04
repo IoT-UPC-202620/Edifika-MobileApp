@@ -6,6 +6,7 @@ import '../core/events/data_changes.dart';
 import '../core/network/api_client.dart';
 import '../core/push/push_messaging.dart';
 import '../core/storage/session_storage.dart';
+import '../features/access/data/access_repository.dart';
 import '../features/announcements/data/announcements_repository_impl.dart';
 import '../features/announcements/domain/announcements_repository.dart';
 import '../features/auth/data/auth_repository_impl.dart';
@@ -44,6 +45,7 @@ class AppDependencies {
     required this.profile,
     required this.iot,
     required this.pushRegistration,
+    required this.access,
   });
 
   /// `httpAdapter` solo se usa en pruebas (respuestas HTTP simuladas).
@@ -73,6 +75,7 @@ class AppDependencies {
       profile: ProfileRepositoryImpl(dio),
       iot: IotRepositoryImpl(dio),
       pushRegistration: PushRegistration(push: push, tokens: DeviceTokensRepositoryImpl(dio), changes: changes),
+      access: AccessRepository(dio),
     );
   }
 
@@ -98,4 +101,7 @@ class AppDependencies {
 
   /// Gestión IoT del administrador (solo microservicios).
   final IotRepository iot;
+
+  /// Mis accesos (residente) y resumen del administrador.
+  final AccessRepository access;
 }
