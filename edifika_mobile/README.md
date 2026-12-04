@@ -126,8 +126,6 @@ Las rutas ([`api_endpoints.dart`](lib/core/config/api_endpoints.dart)) son las m
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 --dart-define=CULQI_PUBLIC_KEY=pk_test_xxx
 ```
 
-Voucher y transferencia registran el pago **en revisión** hasta que un ADMIN lo confirme.
-
 ## Pantallas
 
 | # Figma | Pantalla | Ruta | Datos |
@@ -203,7 +201,7 @@ flutter test
 |---|---|
 | Comunicados + confirmación de lectura | Colecciones `announcements` / `announcement-reads` en la API (el repositorio ya existe) |
 | Respuestas y foros temáticos | Modelo y endpoints en el servicio de foro |
-| Comprobantes de pago | Endpoint de comprobantes (PDF) y subida del voucher en Payment |
+| Comprobantes de pago, pagos (Culqi) | Endpoints de comprobantes; pasarela |
 | Adjuntar imágenes (Cloudinary), push (FCM) | Solo interfaz; sin integración |
 | Recuperar contraseña | Endpoint en IAM |
 | Registro de residentes | La fake API asigna siempre `ADMIN` en `sign-up` |
