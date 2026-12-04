@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppNotification {
 
- int get id; int get userId; String get title; String get content; bool get read; String? get createdAt; String? get readAt;
+ int get id; int get userId; String get title; String get content;@JsonKey(readValue: _readFlag) bool get read; String? get createdAt; String? get readAt;
 /// Create a copy of AppNotification
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $AppNotificationCopyWith<$Res>  {
   factory $AppNotificationCopyWith(AppNotification value, $Res Function(AppNotification) _then) = _$AppNotificationCopyWithImpl;
 @useResult
 $Res call({
- int id, int userId, String title, String content, bool read, String? createdAt, String? readAt
+ int id, int userId, String title, String content,@JsonKey(readValue: _readFlag) bool read, String? createdAt, String? readAt
 });
 
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int userId,  String title,  String content,  bool read,  String? createdAt,  String? readAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int userId,  String title,  String content, @JsonKey(readValue: _readFlag)  bool read,  String? createdAt,  String? readAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppNotification() when $default != null:
 return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that.createdAt,_that.readAt);case _:
@@ -180,7 +180,7 @@ return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int userId,  String title,  String content,  bool read,  String? createdAt,  String? readAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int userId,  String title,  String content, @JsonKey(readValue: _readFlag)  bool read,  String? createdAt,  String? readAt)  $default,) {final _that = this;
 switch (_that) {
 case _AppNotification():
 return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that.createdAt,_that.readAt);case _:
@@ -200,7 +200,7 @@ return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int userId,  String title,  String content,  bool read,  String? createdAt,  String? readAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int userId,  String title,  String content, @JsonKey(readValue: _readFlag)  bool read,  String? createdAt,  String? readAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AppNotification() when $default != null:
 return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that.createdAt,_that.readAt);case _:
@@ -215,14 +215,14 @@ return $default(_that.id,_that.userId,_that.title,_that.content,_that.read,_that
 @JsonSerializable()
 
 class _AppNotification implements AppNotification {
-  const _AppNotification({required this.id, required this.userId, required this.title, required this.content, this.read = false, this.createdAt, this.readAt});
+  const _AppNotification({required this.id, required this.userId, required this.title, required this.content, @JsonKey(readValue: _readFlag) this.read = false, this.createdAt, this.readAt});
   factory _AppNotification.fromJson(Map<String, dynamic> json) => _$AppNotificationFromJson(json);
 
 @override final  int id;
 @override final  int userId;
 @override final  String title;
 @override final  String content;
-@override@JsonKey() final  bool read;
+@override@JsonKey(readValue: _readFlag) final  bool read;
 @override final  String? createdAt;
 @override final  String? readAt;
 
@@ -259,7 +259,7 @@ abstract mixin class _$AppNotificationCopyWith<$Res> implements $AppNotification
   factory _$AppNotificationCopyWith(_AppNotification value, $Res Function(_AppNotification) _then) = __$AppNotificationCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int userId, String title, String content, bool read, String? createdAt, String? readAt
+ int id, int userId, String title, String content,@JsonKey(readValue: _readFlag) bool read, String? createdAt, String? readAt
 });
 
 

@@ -12,7 +12,7 @@ _AppNotification _$AppNotificationFromJson(Map<String, dynamic> json) =>
       userId: (json['userId'] as num).toInt(),
       title: json['title'] as String,
       content: json['content'] as String,
-      read: json['read'] as bool? ?? false,
+      read: _readFlag(json, 'read') as bool? ?? false,
       createdAt: json['createdAt'] as String?,
       readAt: json['readAt'] as String?,
     );

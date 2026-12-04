@@ -296,7 +296,7 @@ as String,
 /// @nodoc
 mixin _$Payment {
 
- int get id; int get debtId; int get userId; double get amount; String get currency; String get paymentDate; String get paymentMethod; String get status;
+ int get id; int get debtId; int get userId; double get amount; String get currency; String? get paymentDate; String get paymentMethod; String get status; String? get declineReason; String? get declineMessage;
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,16 +309,16 @@ $PaymentCopyWith<Payment> get copyWith => _$PaymentCopyWithImpl<Payment>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.status, status) || other.status == status)&&(identical(other.declineReason, declineReason) || other.declineReason == declineReason)&&(identical(other.declineMessage, declineMessage) || other.declineMessage == declineMessage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,debtId,userId,amount,currency,paymentDate,paymentMethod,status);
+int get hashCode => Object.hash(runtimeType,id,debtId,userId,amount,currency,paymentDate,paymentMethod,status,declineReason,declineMessage);
 
 @override
 String toString() {
-  return 'Payment(id: $id, debtId: $debtId, userId: $userId, amount: $amount, currency: $currency, paymentDate: $paymentDate, paymentMethod: $paymentMethod, status: $status)';
+  return 'Payment(id: $id, debtId: $debtId, userId: $userId, amount: $amount, currency: $currency, paymentDate: $paymentDate, paymentMethod: $paymentMethod, status: $status, declineReason: $declineReason, declineMessage: $declineMessage)';
 }
 
 
@@ -329,7 +329,7 @@ abstract mixin class $PaymentCopyWith<$Res>  {
   factory $PaymentCopyWith(Payment value, $Res Function(Payment) _then) = _$PaymentCopyWithImpl;
 @useResult
 $Res call({
- int id, int debtId, int userId, double amount, String currency, String paymentDate, String paymentMethod, String status
+ int id, int debtId, int userId, double amount, String currency, String? paymentDate, String paymentMethod, String status, String? declineReason, String? declineMessage
 });
 
 
@@ -346,17 +346,19 @@ class _$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? debtId = null,Object? userId = null,Object? amount = null,Object? currency = null,Object? paymentDate = null,Object? paymentMethod = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? debtId = null,Object? userId = null,Object? amount = null,Object? currency = null,Object? paymentDate = freezed,Object? paymentMethod = null,Object? status = null,Object? declineReason = freezed,Object? declineMessage = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,debtId: null == debtId ? _self.debtId : debtId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,paymentDate: null == paymentDate ? _self.paymentDate : paymentDate // ignore: cast_nullable_to_non_nullable
-as String,paymentMethod: null == paymentMethod ? _self.paymentMethod : paymentMethod // ignore: cast_nullable_to_non_nullable
+as String,paymentDate: freezed == paymentDate ? _self.paymentDate : paymentDate // ignore: cast_nullable_to_non_nullable
+as String?,paymentMethod: null == paymentMethod ? _self.paymentMethod : paymentMethod // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,declineReason: freezed == declineReason ? _self.declineReason : declineReason // ignore: cast_nullable_to_non_nullable
+as String?,declineMessage: freezed == declineMessage ? _self.declineMessage : declineMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -441,10 +443,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int debtId,  int userId,  double amount,  String currency,  String paymentDate,  String paymentMethod,  String status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int debtId,  int userId,  double amount,  String currency,  String? paymentDate,  String paymentMethod,  String status,  String? declineReason,  String? declineMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status);case _:
+return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status,_that.declineReason,_that.declineMessage);case _:
   return orElse();
 
 }
@@ -462,10 +464,10 @@ return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int debtId,  int userId,  double amount,  String currency,  String paymentDate,  String paymentMethod,  String status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int debtId,  int userId,  double amount,  String currency,  String? paymentDate,  String paymentMethod,  String status,  String? declineReason,  String? declineMessage)  $default,) {final _that = this;
 switch (_that) {
 case _Payment():
-return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status);case _:
+return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status,_that.declineReason,_that.declineMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -482,10 +484,10 @@ return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int debtId,  int userId,  double amount,  String currency,  String paymentDate,  String paymentMethod,  String status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int debtId,  int userId,  double amount,  String currency,  String? paymentDate,  String paymentMethod,  String status,  String? declineReason,  String? declineMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status);case _:
+return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_that.paymentDate,_that.paymentMethod,_that.status,_that.declineReason,_that.declineMessage);case _:
   return null;
 
 }
@@ -496,8 +498,8 @@ return $default(_that.id,_that.debtId,_that.userId,_that.amount,_that.currency,_
 /// @nodoc
 @JsonSerializable()
 
-class _Payment implements Payment {
-  const _Payment({required this.id, required this.debtId, required this.userId, required this.amount, this.currency = 'PEN', required this.paymentDate, this.paymentMethod = '', required this.status});
+class _Payment extends Payment {
+  const _Payment({required this.id, required this.debtId, required this.userId, required this.amount, this.currency = 'PEN', this.paymentDate, this.paymentMethod = '', required this.status, this.declineReason, this.declineMessage}): super._();
   factory _Payment.fromJson(Map<String, dynamic> json) => _$PaymentFromJson(json);
 
 @override final  int id;
@@ -505,9 +507,11 @@ class _Payment implements Payment {
 @override final  int userId;
 @override final  double amount;
 @override@JsonKey() final  String currency;
-@override final  String paymentDate;
+@override final  String? paymentDate;
 @override@JsonKey() final  String paymentMethod;
 @override final  String status;
+@override final  String? declineReason;
+@override final  String? declineMessage;
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
@@ -522,16 +526,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.debtId, debtId) || other.debtId == debtId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.paymentDate, paymentDate) || other.paymentDate == paymentDate)&&(identical(other.paymentMethod, paymentMethod) || other.paymentMethod == paymentMethod)&&(identical(other.status, status) || other.status == status)&&(identical(other.declineReason, declineReason) || other.declineReason == declineReason)&&(identical(other.declineMessage, declineMessage) || other.declineMessage == declineMessage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,debtId,userId,amount,currency,paymentDate,paymentMethod,status);
+int get hashCode => Object.hash(runtimeType,id,debtId,userId,amount,currency,paymentDate,paymentMethod,status,declineReason,declineMessage);
 
 @override
 String toString() {
-  return 'Payment(id: $id, debtId: $debtId, userId: $userId, amount: $amount, currency: $currency, paymentDate: $paymentDate, paymentMethod: $paymentMethod, status: $status)';
+  return 'Payment(id: $id, debtId: $debtId, userId: $userId, amount: $amount, currency: $currency, paymentDate: $paymentDate, paymentMethod: $paymentMethod, status: $status, declineReason: $declineReason, declineMessage: $declineMessage)';
 }
 
 
@@ -542,7 +546,7 @@ abstract mixin class _$PaymentCopyWith<$Res> implements $PaymentCopyWith<$Res> {
   factory _$PaymentCopyWith(_Payment value, $Res Function(_Payment) _then) = __$PaymentCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int debtId, int userId, double amount, String currency, String paymentDate, String paymentMethod, String status
+ int id, int debtId, int userId, double amount, String currency, String? paymentDate, String paymentMethod, String status, String? declineReason, String? declineMessage
 });
 
 
@@ -559,17 +563,19 @@ class __$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? debtId = null,Object? userId = null,Object? amount = null,Object? currency = null,Object? paymentDate = null,Object? paymentMethod = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? debtId = null,Object? userId = null,Object? amount = null,Object? currency = null,Object? paymentDate = freezed,Object? paymentMethod = null,Object? status = null,Object? declineReason = freezed,Object? declineMessage = freezed,}) {
   return _then(_Payment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,debtId: null == debtId ? _self.debtId : debtId // ignore: cast_nullable_to_non_nullable
 as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,paymentDate: null == paymentDate ? _self.paymentDate : paymentDate // ignore: cast_nullable_to_non_nullable
-as String,paymentMethod: null == paymentMethod ? _self.paymentMethod : paymentMethod // ignore: cast_nullable_to_non_nullable
+as String,paymentDate: freezed == paymentDate ? _self.paymentDate : paymentDate // ignore: cast_nullable_to_non_nullable
+as String?,paymentMethod: null == paymentMethod ? _self.paymentMethod : paymentMethod // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,declineReason: freezed == declineReason ? _self.declineReason : declineReason // ignore: cast_nullable_to_non_nullable
+as String?,declineMessage: freezed == declineMessage ? _self.declineMessage : declineMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
