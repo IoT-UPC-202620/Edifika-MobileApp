@@ -4,6 +4,7 @@ import 'package:edifika_mobile/core/utils/load_status.dart';
 import 'package:edifika_mobile/features/auth/presentation/login_cubit.dart';
 import 'package:edifika_mobile/features/home/presentation/home_cubit.dart';
 import 'package:edifika_mobile/features/notifications/domain/app_notification.dart';
+import 'package:edifika_mobile/features/reservations/domain/reservation_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -128,7 +129,7 @@ void main() {
 
     test('sin el servicio de notificaciones el inicio carga igual, con 0 sin leer', () async {
       when(() => payments.getDebtsByUnit(2)).thenAnswer((_) async => []);
-      when(() => reservations.getReservations()).thenAnswer((_) async => []);
+      reservations = _NoReservations()..stubAreas();
       when(() => announcements.getByBuilding(1)).thenAnswer((_) async => []);
       when(() => notifications.getByUser(2))
           .thenAnswer((_) async => throw const ApiException(ApiErrorKind.server, 'El servidor tuvo un problema'));
@@ -186,4 +187,14 @@ void main() {
       expect(cubit.state.error, 'No se pudo conectar con el servidor.');
     });
   });
+}
+
+/// Sin reservas, cualquiera sea la firma de `getReservations` (con o sin `residentId`),
+/// para que este caso no dependa de la rama de reservas.
+class _NoReservations extends MockReservationsRepository {
+  void stubAreas() => when(() => getCommonAreas()).thenAnswer((_) async => []);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      invocation.memberName == #getReservations ? Future.value(<Reservation>[]) : super.noSuchMethod(invocation);
 }
