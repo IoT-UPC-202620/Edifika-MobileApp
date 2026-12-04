@@ -115,7 +115,8 @@ class HomeCubit extends Cubit<HomeState> with ReloadOnDataChanges<HomeState> {
 
     try {
       final list = await _announcements.getByBuilding(buildingId);
-      emit(state.copyWith(latestAnnouncement: list.isEmpty ? null : list.last, announcementsUnavailable: false));
+      final latest = list.isEmpty ? null : list.reduce((a, b) => b.id > a.id ? b : a);
+      emit(state.copyWith(latestAnnouncement: latest, announcementsUnavailable: false));
     } on ApiException {
       emit(state.copyWith(announcementsUnavailable: true));
     }

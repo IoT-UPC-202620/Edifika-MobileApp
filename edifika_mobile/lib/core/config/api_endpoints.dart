@@ -27,6 +27,7 @@ class ApiEndpoints {
   static const String posts = '/posts';
 
   static const String announcements = '/announcements';
+  static const String announcementReads = '$announcements/reads';
   /// `POST /announcements/{id}/read` con `{userId}`.
   static String announcementRead(int announcementId) => '$announcements/$announcementId/read';
 

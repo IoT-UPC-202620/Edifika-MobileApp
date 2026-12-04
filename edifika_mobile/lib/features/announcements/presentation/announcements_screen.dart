@@ -39,11 +39,13 @@ class AnnouncementsCubit extends Cubit<AnnouncementsState> {
     emit(state.copyWith(status: LoadStatus.loading, error: null));
     try {
       final items = await _repository.getByBuilding(buildingId);
-      // Las lecturas confirmadas en esta sesion se conservan al recargar.
+      final reads = await _repository.getReadsByUser(userId);
       emit(AnnouncementsState(
         status: LoadStatus.ready,
-        items: items.reversed.toList(),
-        readIds: state.readIds,
+        // El más reciente primero, sin depender del orden de la API.
+        items: [...items]..sort((a, b) => b.id.compareTo(a.id)),
+        // Lecturas del servidor más las confirmadas en esta sesión.
+        readIds: {...state.readIds, for (final r in reads) r.announcementId},
       ));
     } on ApiException catch (error) {
       if (error.kind == ApiErrorKind.notFound) {

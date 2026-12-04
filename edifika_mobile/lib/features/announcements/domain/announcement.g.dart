@@ -14,6 +14,7 @@ _Announcement _$AnnouncementFromJson(Map<String, dynamic> json) =>
       description: json['description'] as String? ?? '',
       message: json['message'] as String? ?? '',
       priority: json['priority'] as String? ?? '',
+      status: json['status'] as String? ?? 'ACTIVE',
       createdAt: _readCreatedAt(json, 'createdAt') as String?,
     );
 
@@ -25,19 +26,22 @@ Map<String, dynamic> _$AnnouncementToJson(_Announcement instance) =>
       'description': instance.description,
       'message': instance.message,
       'priority': instance.priority,
+      'status': instance.status,
       'createdAt': instance.createdAt,
     };
 
 _AnnouncementRead _$AnnouncementReadFromJson(Map<String, dynamic> json) =>
     _AnnouncementRead(
-      id: (json['id_announcement_read'] as num).toInt(),
-      announcementId: (json['id_announcement'] as num).toInt(),
-      userId: (json['id_user'] as num).toInt(),
+      id: (json['id'] as num).toInt(),
+      announcementId: (json['announcementId'] as num).toInt(),
+      userId: (json['userId'] as num).toInt(),
+      readAt: json['readAt'] as String?,
     );
 
 Map<String, dynamic> _$AnnouncementReadToJson(_AnnouncementRead instance) =>
     <String, dynamic>{
-      'id_announcement_read': instance.id,
-      'id_announcement': instance.announcementId,
-      'id_user': instance.userId,
+      'id': instance.id,
+      'announcementId': instance.announcementId,
+      'userId': instance.userId,
+      'readAt': instance.readAt,
     };
