@@ -38,6 +38,20 @@ App móvil Flutter de **Edifika** (startup Condomia) para residentes: propietari
 
 El IAM real responde a `sign-in` solo `{ id, email, token }`; los roles se leen del claim `roles` del JWT (con o sin el prefijo `ROLE_`). La fake API sí los envía en el cuerpo. El router mantiene a cada rol dentro de su navegación.
 
+## Notificaciones push (FCM)
+
+Al iniciar sesión la app pide permiso de notificaciones y registra el token del teléfono en `POST /device-tokens`; el microservicio Notification envía el push cada vez que crea una notificación para el usuario. Con la app abierta, el push se muestra como aviso y recarga Inicio y la bandeja.
+
+Se configura con los datos de la app Android del proyecto de Firebase (los mismos de `google-services.json`, que no se versiona):
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 `
+  --dart-define=FIREBASE_API_KEY=AIza... --dart-define=FIREBASE_APP_ID=1:123:android:abc `
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=123 --dart-define=FIREBASE_PROJECT_ID=edifika-xxxx
+```
+
+Sin esas variables el push queda desactivado y todo lo demás funciona igual. El backend necesita la cuenta de servicio del **mismo** proyecto (`FIREBASE_CREDENTIALS` / `FIREBASE_SERVICE_ACCOUNT_PATH`).
+
 ## Gestión IoT (administrador)
 
 Pantalla para supervisar los dispositivos IoT de un edificio y registrar sus tarjetas RFID. No tiene diseño en Figma: usa los tokens y componentes de la app.
@@ -112,20 +126,6 @@ flutter run --dart-define=API_BASE_URL=https://<api-gateway>/api/v1
 | `https://<api-gateway>/api/v1` | API Gateway real, cuando exista |
 
 Las rutas ([`api_endpoints.dart`](lib/core/config/api_endpoints.dart)) son las mismas que usa `environment.ts` del web. El tráfico HTTP sin TLS solo está permitido en **debug** y solo hacia `10.0.2.2`/`localhost`.
-
-### Notificaciones push (FCM)
-
-Al iniciar sesión la app pide permiso de notificaciones y registra el token del teléfono en `POST /device-tokens`; el microservicio Notification envía el push cada vez que crea una notificación para el usuario. Con la app abierta, el push se muestra como aviso y recarga Inicio y la bandeja.
-
-Se configura con los datos de la app Android del proyecto de Firebase (los mismos de `google-services.json`, que no se versiona):
-
-```powershell
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1 `
-  --dart-define=FIREBASE_API_KEY=AIza... --dart-define=FIREBASE_APP_ID=1:123:android:abc `
-  --dart-define=FIREBASE_MESSAGING_SENDER_ID=123 --dart-define=FIREBASE_PROJECT_ID=edifika-xxxx
-```
-
-Sin esas variables el push queda desactivado y todo lo demás funciona igual. El backend necesita la cuenta de servicio del **mismo** proyecto (`FIREBASE_CREDENTIALS` / `FIREBASE_SERVICE_ACCOUNT_PATH`).
 
 ## Pantallas
 
