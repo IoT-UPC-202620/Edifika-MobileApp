@@ -169,4 +169,27 @@ void main() {
     expect(find.text('Sala recreativa'), findsOneWidget);
     expect(find.text('Mis reservas de sala'), findsNothing);
   });
+
+  testWidgets('muestra si puedes entrar, el modo de la puerta y por qué una tarjeta está suspendida', (tester) async {
+    when(() => access.myDoors()).thenAnswer((_) async => [
+          _lobby,
+          const AccessDoor(
+            deviceId: 3,
+            deviceCode: 'esp32-32516c-r',
+            name: 'Sala recreativa',
+            location: 'Piso 2',
+            status: 'ACTIVE',
+            canEnter: false,
+            accessMode: 'RESERVED',
+          ),
+        ]);
+    when(() => access.myCredentials()).thenAnswer((_) async => const [
+          MyCredential(id: 4, rfidUid: '****A1B2', status: 'SUSPENDED', suspensionReason: 'Deuda vencida'),
+        ]);
+
+    await pump(tester);
+    expect(find.text('Puedes entrar'), findsOneWidget);
+    expect(find.text('Sin acceso ahora'), findsOneWidget);
+    expect(find.text('Deuda vencida'), findsOneWidget);
+  });
 }

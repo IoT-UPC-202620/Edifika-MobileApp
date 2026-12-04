@@ -203,6 +203,8 @@ class _MyAccessViewState extends State<_MyAccessView> {
                               children: [
                                 Text(door.name, style: textTheme.titleSmall),
                                 Text(door.location, style: textTheme.bodySmall),
+                                const SizedBox(height: AppSpacing.xs),
+                                _AccessLine(door: door),
                               ],
                             ),
                           ),
@@ -286,6 +288,11 @@ class _MyAccessViewState extends State<_MyAccessView> {
                                   : 'Válida hasta ${Formatters.instant(credential.validUntil)}',
                               style: textTheme.bodySmall,
                             ),
+                            if ((credential.suspensionReason ?? '').isNotEmpty)
+                              Text(
+                                credential.suspensionReason!,
+                                style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                              ),
                           ],
                         ),
                       ),
@@ -415,6 +422,29 @@ class _RoomControls extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Si el residente puede entrar ahora y en qué modo está la puerta.
+class _AccessLine extends StatelessWidget {
+  const _AccessLine({required this.door});
+
+  final AccessDoor door;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        StatusChip(
+          door.canEnter ? 'Puedes entrar' : 'Sin acceso ahora',
+          tone: door.canEnter ? StatusTone.success : StatusTone.danger,
+        ),
+        if (door.accessMode.isNotEmpty) Text(IotLabels.accessMode(door.accessMode), style: textTheme.bodySmall),
+      ],
     );
   }
 }
