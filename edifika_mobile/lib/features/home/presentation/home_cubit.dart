@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/utils/load_status.dart';
 import '../../announcements/domain/announcement.dart';
 import '../../announcements/domain/announcements_repository.dart';
+import '../../notifications/domain/app_notification.dart';
 import '../../notifications/domain/notifications_repository.dart';
 import '../../payments/domain/payment_models.dart';
 import '../../payments/domain/payments_repository.dart';
@@ -64,6 +65,14 @@ class HomeCubit extends Cubit<HomeState> with ReloadOnDataChanges<HomeState> {
   final DateTime Function() _now;
   ({int userId, int buildingId, int? unitId})? _lastArgs;
 
+  Future<List<AppNotification>> _unreadSafe(int userId) async {
+    try {
+      return await _notifications.getByUser(userId);
+    } on ApiException {
+      return const [];
+    }
+  }
+
   /// Con `silent: true` mantiene el contenido actual mientras recarga.
   Future<void> load({required int userId, required int buildingId, int? unitId, bool silent = false}) async {
     _lastArgs = (userId: userId, buildingId: buildingId, unitId: unitId);
@@ -76,7 +85,9 @@ class HomeCubit extends Cubit<HomeState> with ReloadOnDataChanges<HomeState> {
       final debtsFuture = unitId == null ? Future.value(<Debt>[]) : _payments.getDebtsByUnit(unitId);
       final reservationsFuture = _reservations.getReservations();
       final areasFuture = _reservations.getCommonAreas();
-      final notificationsFuture = _notifications.getByUser(userId);
+      // El contador de la campana es secundario: si el servicio de
+      // notificaciones no responde, el inicio carga igual con 0 sin leer.
+      final notificationsFuture = _unreadSafe(userId);
       // Future.wait observa los errores de todas; luego cada await ya resolvió.
       await Future.wait([debtsFuture, reservationsFuture, areasFuture, notificationsFuture]);
       final pendingDebts = (await debtsFuture).where((d) => d.isPending).toList();

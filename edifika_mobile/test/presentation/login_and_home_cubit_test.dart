@@ -126,6 +126,20 @@ void main() {
       expect(s.announcementsUnavailable, isTrue);
     });
 
+    test('sin el servicio de notificaciones el inicio carga igual, con 0 sin leer', () async {
+      when(() => payments.getDebtsByUnit(2)).thenAnswer((_) async => []);
+      when(() => reservations.getReservations()).thenAnswer((_) async => []);
+      when(() => announcements.getByBuilding(1)).thenAnswer((_) async => []);
+      when(() => notifications.getByUser(2))
+          .thenAnswer((_) async => throw const ApiException(ApiErrorKind.server, 'El servidor tuvo un problema'));
+
+      final cubit = build();
+      await cubit.load(userId: 2, buildingId: 1, unitId: 2);
+
+      expect(cubit.state.status, LoadStatus.ready);
+      expect(cubit.state.unreadNotifications, 0);
+    });
+
     test('se recarga en silencio cuando otra pantalla modifica datos', () async {
       final changes = DataChanges();
       var reservationCalls = 0;
