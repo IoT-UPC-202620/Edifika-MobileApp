@@ -42,8 +42,10 @@ class AnnouncementsCubit extends Cubit<AnnouncementsState> {
       final reads = await _repository.getReadsByUser(userId);
       emit(AnnouncementsState(
         status: LoadStatus.ready,
+        // El más reciente primero, sin depender del orden de la API.
         items: [...items]..sort((a, b) => b.id.compareTo(a.id)),
-        readIds: {for (final r in reads) r.announcementId},
+        // Lecturas del servidor más las confirmadas en esta sesión.
+        readIds: {...state.readIds, for (final r in reads) r.announcementId},
       ));
     } on ApiException catch (error) {
       if (error.kind == ApiErrorKind.notFound) {
@@ -60,6 +62,11 @@ class AnnouncementsCubit extends Cubit<AnnouncementsState> {
       emit(state.copyWith(readIds: {...state.readIds, announcementId}));
       return null;
     } on ApiException catch (error) {
+      // El backend responde error (403) si la lectura ya estaba registrada.
+      if (error.statusCode == 403) {
+        emit(state.copyWith(readIds: {...state.readIds, announcementId}));
+        return 'Ya habías confirmado la lectura de este anuncio.';
+      }
       return error.message;
     }
   }

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../core/config/api_endpoints.dart';
 import '../../../core/events/data_changes.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../domain/announcement.dart';
 import '../domain/announcements_repository.dart';
 
@@ -12,6 +13,7 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
   final Dio _dio;
   final DataChanges? _changes;
 
+  /// Igual que `AnnouncementsService.getByBuildingId` del web, sin los archivados.
   @override
   Future<List<Announcement>> getByBuilding(int buildingId) => guardApiCall(() async {
         final response = await _dio.get<Object>(
@@ -21,25 +23,26 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
         return parseList(response.data, Announcement.fromJson).where((a) => !a.isArchived).toList();
       });
 
-  /// `GET /announcements/reads?userId=`.
   @override
-  Future<List<AnnouncementRead>> getReadsByUser(int userId) => guardApiCall(() async {
+  Future<List<AnnouncementRead>> getReadsByUser(int userId) async {
+    try {
+      return await guardApiCall(() async {
         final response = await _dio.get<Object>(
           ApiEndpoints.announcementReads,
           queryParameters: {'userId': userId},
         );
         return parseList(response.data, AnnouncementRead.fromJson);
       });
+    } on ApiException catch (error) {
+      // Communications sin `feature/announcement-reads-api`: no hay lista de lecturas.
+      if (error.kind == ApiErrorKind.notFound) return const [];
+      rethrow;
+    }
+  }
 
-  /// `POST /announcements/{id}/read` con `{ userId }`.
   @override
-  Future<AnnouncementRead> confirmRead({required int announcementId, required int userId}) =>
-      guardApiCall(() async {
-        final response = await _dio.post<Map<String, dynamic>>(
-          '${ApiEndpoints.announcements}/$announcementId/read',
-          data: {'userId': userId},
-        );
+  Future<void> confirmRead({required int announcementId, required int userId}) => guardApiCall(() async {
+        await _dio.post<Object>(ApiEndpoints.announcementRead(announcementId), data: {'userId': userId});
         _changes?.notify();
-        return AnnouncementRead.fromJson(response.data!);
       });
 }

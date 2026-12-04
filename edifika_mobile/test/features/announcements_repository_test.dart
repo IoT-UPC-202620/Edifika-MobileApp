@@ -65,9 +65,14 @@ void main() {
     adapter.routes['POST /api/v1/announcements/3/read'] =
         const FakeRoute(200, {'id': 11, 'announcementId': 3, 'userId': 2, 'readAt': '2026-11-02T10:00:00.000+00:00'});
 
-    final read = await AnnouncementsRepositoryImpl(dio).confirmRead(announcementId: 3, userId: 2);
+    await AnnouncementsRepositoryImpl(dio).confirmRead(announcementId: 3, userId: 2);
 
-    expect(read.id, 11);
     expect(adapter.requests.single.data, {'userId': 2});
+  });
+
+  test('sin la ruta de lecturas (Communications sin reads-api) devuelve [] en vez de fallar', () async {
+    adapter.routes['GET /api/v1/announcements/reads'] = const FakeRoute(404, {'message': 'Not Found'});
+
+    expect(await AnnouncementsRepositoryImpl(dio).getReadsByUser(2), isEmpty);
   });
 }
