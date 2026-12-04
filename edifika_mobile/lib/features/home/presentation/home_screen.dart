@@ -114,6 +114,8 @@ class _HomeView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final next = state.nextReservation;
     return [
+      // El inquilino no ve deudas ni pagos de la unidad (no tiene pestaña Cuenta).
+      if (!user.isTenantOnly)
       AppCard(
         tone: AppCardTone.highlighted,
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -218,12 +220,6 @@ class _HomeView extends StatelessWidget {
           ),
         ),
       const SizedBox(height: AppSpacing.xxl),
-      OutlinedButton.icon(
-        onPressed: () => context.go('/home/access'),
-        icon: const Icon(Icons.door_front_door_outlined),
-        label: const Text('Mis accesos'),
-      ),
-      const SizedBox(height: AppSpacing.md),
       OutlinedButton.icon(
         onPressed: () => context.go('/community'),
         icon: const Icon(Icons.forum_outlined),

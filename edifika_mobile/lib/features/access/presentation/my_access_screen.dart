@@ -1,200 +1,213 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/load_status.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/feedback_views.dart';
 import '../../../core/widgets/screen_scaffold.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../auth/presentation/residence_gate.dart';
-import '../../iot/domain/iot_models.dart';
 import '../../iot/presentation/iot_labels.dart';
-import '../domain/my_access_models.dart';
-import 'my_access_cubit.dart';
+import '../../residential/domain/residence.dart';
+import '../data/access_repository.dart';
+import '../domain/access_models.dart';
 
-/// Mis accesos (`/access/me/*`): puertas, tarjetas y últimos intentos.
+/// Mis accesos (OWNER y TENANT): puertas, tarjetas e intentos recientes.
+/// Endpoints: /access/me/doors, /access/me/credentials, /access/me/attempts.
 class MyAccessScreen extends StatelessWidget {
   const MyAccessScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ResidenceGate(
-      builder: (context, user, residence) => BlocProvider(
-        create: (context) => MyAccessCubit(context.read())..load(),
-        child: Builder(
-          builder: (context) {
-            final cubit = context.read<MyAccessCubit>();
-            return ScreenScaffold(
-              title: 'Mis accesos',
-              location: residence.location,
-              onRefresh: () => cubit.load(silent: true),
-              body: BlocBuilder<MyAccessCubit, MyAccessState>(
-                builder: (context, state) => switch (state.status) {
-                  LoadStatus.loading => const LoadingView(),
-                  LoadStatus.failure => ErrorView(message: state.error ?? '', onRetry: cubit.load),
-                  LoadStatus.ready when state.unavailable => const PendingIntegrationCard(
-                      title: 'Mis accesos',
-                      message: 'Disponible al conectar la app con el microservicio IoT Access Management.',
-                    ),
-                  LoadStatus.ready => _MyAccessView(state: state),
-                },
-              ),
-            );
-          },
-        ),
+      builder: (context, user, residence) => _MyAccessView(residence: residence),
+    );
+  }
+}
+
+class _MyAccessData {
+  const _MyAccessData(this.doors, this.credentials, this.attempts);
+
+  final List<AccessDoor> doors;
+  final List<MyCredential> credentials;
+  final List<AccessAttempt> attempts;
+}
+
+class _MyAccessView extends StatefulWidget {
+  const _MyAccessView({required this.residence});
+
+  final Residence residence;
+
+  @override
+  State<_MyAccessView> createState() => _MyAccessViewState();
+}
+
+class _MyAccessViewState extends State<_MyAccessView> {
+  late Future<_MyAccessData> _future = _load();
+
+  Future<_MyAccessData> _load() async {
+    final repository = context.read<AccessRepository>();
+    final results = await Future.wait([
+      repository.myDoors(),
+      repository.myCredentials(),
+      repository.myAttempts(),
+    ]);
+    return _MyAccessData(
+      results[0] as List<AccessDoor>,
+      results[1] as List<MyCredential>,
+      results[2] as List<AccessAttempt>,
+    );
+  }
+
+  Future<void> _refresh() async {
+    final next = _load();
+    setState(() {
+        _future = next;
+      });
+    await next.catchError((_) => const _MyAccessData([], [], []));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ScreenScaffold(
+      title: 'Mis accesos',
+      location: widget.residence.location,
+      showBack: false,
+      onRefresh: _refresh,
+      body: FutureBuilder<_MyAccessData>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) return const LoadingView();
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            return ErrorView(message: error is ApiException ? error.message : '$error', onRetry: _refresh);
+          }
+          final data = snapshot.data!;
+          final doorNames = {for (final d in data.doors) d.deviceCode: d.name};
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SectionHeader('Puertas'),
+              if (data.doors.isEmpty) const EmptyView(message: 'No tienes puertas asignadas.', icon: Icons.door_front_door_outlined),
+              for (final door in data.doors) ...[
+                AppCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.door_front_door_outlined),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(door.name, style: textTheme.titleSmall),
+                            Text(door.location, style: textTheme.bodySmall),
+                            const SizedBox(height: AppSpacing.xs),
+                            _AccessLine(door: door),
+                          ],
+                        ),
+                      ),
+                      Builder(builder: (_) {
+                        final (label, tone) = IotLabels.deviceStatus(door.status);
+                        return StatusChip(label, tone: tone);
+                      }),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              const SectionHeader('Mis tarjetas'),
+              if (data.credentials.isEmpty) const EmptyView(message: 'No tienes tarjetas registradas.', icon: Icons.credit_card_off_outlined),
+              for (final credential in data.credentials) ...[
+                AppCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.badge_outlined),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Tarjeta ${credential.rfidUid}', style: textTheme.titleSmall),
+                            Text(
+                              credential.validUntil == null
+                                  ? 'Sin fecha de vencimiento'
+                                  : 'Válida hasta ${Formatters.instant(credential.validUntil)}',
+                              style: textTheme.bodySmall,
+                            ),
+                            if ((credential.suspensionReason ?? '').isNotEmpty)
+                              Text(
+                                credential.suspensionReason!,
+                                style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Builder(builder: (_) {
+                        final (label, tone) = AccessLabels.credentialStatus(credential.status);
+                        return StatusChip(label, tone: tone);
+                      }),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              const SectionHeader('Intentos recientes'),
+              if (data.attempts.isEmpty) const EmptyView(message: 'Aún no hay intentos de acceso.', icon: Icons.history),
+              for (final attempt in data.attempts) ...[
+                AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                  child: Row(
+                    children: [
+                      Icon(attempt.granted ? Icons.lock_open : Icons.block,
+                          color: attempt.granted ? AppColors.success : AppColors.error),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(doorNames[attempt.deviceCode] ?? attempt.deviceCode, style: textTheme.titleSmall),
+                            Text(
+                              '${AccessLabels.reason(attempt.reason)} · ${Formatters.instant(attempt.occurredAt)}',
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _MyAccessView extends StatelessWidget {
-  const _MyAccessView({required this.state});
+/// Si el residente puede entrar ahora y en qué modo está la puerta.
+class _AccessLine extends StatelessWidget {
+  const _AccessLine({required this.door});
 
-  final MyAccessState state;
+  final AccessDoor door;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final textTheme = Theme.of(context).textTheme;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const SectionHeader('Puertas'),
-        if (state.doors.isEmpty)
-          const EmptyView(message: 'Tu edificio aún no tiene puertas conectadas.', icon: Icons.door_front_door_outlined)
-        else
-          for (final door in state.doors) ...[
-            _DoorCard(door: door),
-            const SizedBox(height: AppSpacing.md),
-          ],
-        const SectionHeader('Mis tarjetas'),
-        if (state.credentials.isEmpty)
-          const EmptyView(
-            message: 'No tienes tarjetas registradas. Pide a tu administración que registre la tuya.',
-            icon: Icons.contactless_outlined,
-          )
-        else
-          for (final credential in state.credentials) ...[
-            _CredentialCard(credential: credential),
-            const SizedBox(height: AppSpacing.md),
-          ],
-        const SectionHeader('Últimos accesos'),
-        if (state.attempts.isEmpty)
-          const EmptyView(message: 'Todavía no hay accesos registrados.', icon: Icons.history)
-        else
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final attempt in state.attempts) _AttemptTile(attempt: attempt, doors: state.doors),
-              ],
-            ),
-          ),
+        StatusChip(
+          door.canEnter ? 'Puedes entrar' : 'Sin acceso ahora',
+          tone: door.canEnter ? StatusTone.success : StatusTone.danger,
+        ),
+        if (door.accessMode.isNotEmpty) Text(IotLabels.accessMode(door.accessMode), style: textTheme.bodySmall),
       ],
-    );
-  }
-}
-
-class _DoorCard extends StatelessWidget {
-  const _DoorCard({required this.door});
-
-  final DoorSummary door;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final (statusLabel, statusTone) = IotLabels.deviceStatus(door.status);
-    final reservation = door.currentReservation;
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.door_front_door_outlined, color: AppColors.primary),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(door.name, style: textTheme.titleMedium)),
-              StatusChip(statusLabel, tone: statusTone),
-            ],
-          ),
-          if (door.location.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(door.location, style: textTheme.bodySmall),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              StatusChip(
-                door.canEnter ? 'Puedes entrar' : 'Sin acceso ahora',
-                tone: door.canEnter ? StatusTone.success : StatusTone.neutral,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(IotLabels.accessMode(door.accessMode), style: textTheme.bodySmall),
-            ],
-          ),
-          if (reservation != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              '${reservation.mine ? 'Tu reserva' : 'Reservada'}: '
-              '${Formatters.instant(reservation.startsAt)} – ${Formatters.instant(reservation.endsAt)}',
-              style: textTheme.bodySmall,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _CredentialCard extends StatelessWidget {
-  const _CredentialCard({required this.credential});
-
-  final AccessCredential credential;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final (statusLabel, statusTone) = IotLabels.credentialStatus(credential.status);
-    return AppCard(
-      child: Row(
-        children: [
-          const Icon(Icons.contactless_outlined, color: AppColors.primary),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Tarjeta ${credential.rfidUid}', style: textTheme.bodyLarge),
-                if ((credential.suspensionReason ?? '').isNotEmpty)
-                  Text(credential.suspensionReason!, style: textTheme.bodySmall),
-              ],
-            ),
-          ),
-          StatusChip(statusLabel, tone: statusTone),
-        ],
-      ),
-    );
-  }
-}
-
-class _AttemptTile extends StatelessWidget {
-  const _AttemptTile({required this.attempt, required this.doors});
-
-  final AccessAttempt attempt;
-  final List<DoorSummary> doors;
-
-  @override
-  Widget build(BuildContext context) {
-    final door = doors.where((d) => d.deviceId == attempt.deviceId).firstOrNull;
-    final granted = attempt.granted;
-    return ListTile(
-      leading: Icon(
-        granted ? Icons.check_circle_outline : Icons.block_outlined,
-        color: granted ? AppColors.primary : AppColors.error,
-      ),
-      title: Text(door?.name ?? (attempt.deviceCode.isEmpty ? 'Puerta' : attempt.deviceCode)),
-      subtitle: Text('${IotLabels.accessReason(attempt.reason)} · ${Formatters.instant(attempt.occurredAt)}'),
-      trailing: StatusChip(granted ? 'Permitido' : 'Denegado', tone: granted ? StatusTone.success : StatusTone.danger),
     );
   }
 }
