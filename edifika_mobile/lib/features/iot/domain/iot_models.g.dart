@@ -104,6 +104,24 @@ Map<String, dynamic> _$DoorReservationToJson(_DoorReservation instance) =>
       'createdAt': instance.createdAt,
     };
 
+_ReservationAuthorization _$ReservationAuthorizationFromJson(
+  Map<String, dynamic> json,
+) => _ReservationAuthorization(
+  reservationId: (json['reservationId'] as num).toInt(),
+  userId: (json['userId'] as num).toInt(),
+  status: json['status'] as String,
+  grantedAt: json['grantedAt'] as String?,
+);
+
+Map<String, dynamic> _$ReservationAuthorizationToJson(
+  _ReservationAuthorization instance,
+) => <String, dynamic>{
+  'reservationId': instance.reservationId,
+  'userId': instance.userId,
+  'status': instance.status,
+  'grantedAt': instance.grantedAt,
+};
+
 _DeviceCommand _$DeviceCommandFromJson(Map<String, dynamic> json) =>
     _DeviceCommand(
       commandId: json['commandId'] as String,

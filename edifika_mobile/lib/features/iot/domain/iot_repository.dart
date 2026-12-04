@@ -23,6 +23,18 @@ abstract class IotRepository {
   /// queda a nombre de quien la crea.
   Future<DoorReservation> createReservation(int deviceId, {required DateTime startsAt, required DateTime endsAt});
 
+  /// `GET /access/reservations/{id}`
+  Future<DoorReservation> getReservation(int reservationId);
+
+  /// `GET /access/reservations/{id}/authorizations`: participantes (solo titular o admin).
+  Future<List<ReservationAuthorization>> getAuthorizations(int reservationId);
+
+  /// `POST /access/reservations/{id}/authorizations`: agrega un participante a la lista blanca.
+  Future<ReservationAuthorization> addAuthorization(int reservationId, int userId);
+
+  /// `DELETE /access/reservations/{id}/authorizations/{userId}`: quita al participante.
+  Future<void> removeAuthorization(int reservationId, int userId);
+
   /// `PUT /iot/devices/{id}/led`. El backend exige la puerta activa y en modo
   /// `RESERVED`; devuelve el comando en `PENDING`.
   Future<DeviceCommand> setLedColor(int deviceId, String color);

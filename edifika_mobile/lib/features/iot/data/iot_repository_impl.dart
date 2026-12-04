@@ -54,6 +54,32 @@ class IotRepositoryImpl implements IotRepository {
       });
 
   @override
+  Future<DoorReservation> getReservation(int reservationId) => guardApiCall(() async {
+        final response = await _dio.get<Map<String, dynamic>>('${ApiEndpoints.accessReservations}/$reservationId');
+        return DoorReservation.fromJson(response.data!);
+      });
+
+  @override
+  Future<List<ReservationAuthorization>> getAuthorizations(int reservationId) => guardApiCall(() async {
+        final response = await _dio.get<Object>('${ApiEndpoints.accessReservations}/$reservationId/authorizations');
+        return parseList(response.data, ReservationAuthorization.fromJson);
+      });
+
+  @override
+  Future<ReservationAuthorization> addAuthorization(int reservationId, int userId) => guardApiCall(() async {
+        final response = await _dio.post<Map<String, dynamic>>(
+          '${ApiEndpoints.accessReservations}/$reservationId/authorizations',
+          data: {'userId': userId},
+        );
+        return ReservationAuthorization.fromJson(response.data!);
+      });
+
+  @override
+  Future<void> removeAuthorization(int reservationId, int userId) => guardApiCall(() async {
+        await _dio.delete<Object>('${ApiEndpoints.accessReservations}/$reservationId/authorizations/$userId');
+      });
+
+  @override
   Future<DeviceCommand> setLedColor(int deviceId, String color) => guardApiCall(() async {
         final response = await _dio.put<Map<String, dynamic>>(
           '${ApiEndpoints.iotDevices}/$deviceId/led',

@@ -74,6 +74,22 @@ abstract class DoorReservation with _$DoorReservation {
   factory DoorReservation.fromJson(Map<String, dynamic> json) => _$DoorReservationFromJson(json);
 }
 
+/// Participante de una reserva de puerta (`AuthorizationResource`): mientras la
+/// reserva está activa, su tarjeta abre la puerta además de la del titular.
+@freezed
+abstract class ReservationAuthorization with _$ReservationAuthorization {
+  const factory ReservationAuthorization({
+    required int reservationId,
+    required int userId,
+
+    /// `ACTIVE` o `REVOKED`.
+    required String status,
+    String? grantedAt,
+  }) = _ReservationAuthorization;
+
+  factory ReservationAuthorization.fromJson(Map<String, dynamic> json) => _$ReservationAuthorizationFromJson(json);
+}
+
 /// Comando enviado a un dispositivo (`DeviceCommandResource`). Queda en
 /// `PENDING` hasta que el nodo confirma: `OK`, `FAILED` o `EXPIRED`.
 @freezed

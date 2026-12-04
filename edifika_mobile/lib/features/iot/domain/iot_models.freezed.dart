@@ -915,6 +915,280 @@ as String?,
 
 
 /// @nodoc
+mixin _$ReservationAuthorization {
+
+ int get reservationId; int get userId;/// `ACTIVE` o `REVOKED`.
+ String get status; String? get grantedAt;
+/// Create a copy of ReservationAuthorization
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ReservationAuthorizationCopyWith<ReservationAuthorization> get copyWith => _$ReservationAuthorizationCopyWithImpl<ReservationAuthorization>(this as ReservationAuthorization, _$identity);
+
+  /// Serializes this ReservationAuthorization to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReservationAuthorization&&(identical(other.reservationId, reservationId) || other.reservationId == reservationId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.status, status) || other.status == status)&&(identical(other.grantedAt, grantedAt) || other.grantedAt == grantedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,reservationId,userId,status,grantedAt);
+
+@override
+String toString() {
+  return 'ReservationAuthorization(reservationId: $reservationId, userId: $userId, status: $status, grantedAt: $grantedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ReservationAuthorizationCopyWith<$Res>  {
+  factory $ReservationAuthorizationCopyWith(ReservationAuthorization value, $Res Function(ReservationAuthorization) _then) = _$ReservationAuthorizationCopyWithImpl;
+@useResult
+$Res call({
+ int reservationId, int userId, String status, String? grantedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$ReservationAuthorizationCopyWithImpl<$Res>
+    implements $ReservationAuthorizationCopyWith<$Res> {
+  _$ReservationAuthorizationCopyWithImpl(this._self, this._then);
+
+  final ReservationAuthorization _self;
+  final $Res Function(ReservationAuthorization) _then;
+
+/// Create a copy of ReservationAuthorization
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? reservationId = null,Object? userId = null,Object? status = null,Object? grantedAt = freezed,}) {
+  return _then(_self.copyWith(
+reservationId: null == reservationId ? _self.reservationId : reservationId // ignore: cast_nullable_to_non_nullable
+as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,grantedAt: freezed == grantedAt ? _self.grantedAt : grantedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ReservationAuthorization].
+extension ReservationAuthorizationPatterns on ReservationAuthorization {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ReservationAuthorization value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ReservationAuthorization() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ReservationAuthorization value)  $default,){
+final _that = this;
+switch (_that) {
+case _ReservationAuthorization():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ReservationAuthorization value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ReservationAuthorization() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int reservationId,  int userId,  String status,  String? grantedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ReservationAuthorization() when $default != null:
+return $default(_that.reservationId,_that.userId,_that.status,_that.grantedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int reservationId,  int userId,  String status,  String? grantedAt)  $default,) {final _that = this;
+switch (_that) {
+case _ReservationAuthorization():
+return $default(_that.reservationId,_that.userId,_that.status,_that.grantedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int reservationId,  int userId,  String status,  String? grantedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _ReservationAuthorization() when $default != null:
+return $default(_that.reservationId,_that.userId,_that.status,_that.grantedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ReservationAuthorization implements ReservationAuthorization {
+  const _ReservationAuthorization({required this.reservationId, required this.userId, required this.status, this.grantedAt});
+  factory _ReservationAuthorization.fromJson(Map<String, dynamic> json) => _$ReservationAuthorizationFromJson(json);
+
+@override final  int reservationId;
+@override final  int userId;
+/// `ACTIVE` o `REVOKED`.
+@override final  String status;
+@override final  String? grantedAt;
+
+/// Create a copy of ReservationAuthorization
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ReservationAuthorizationCopyWith<_ReservationAuthorization> get copyWith => __$ReservationAuthorizationCopyWithImpl<_ReservationAuthorization>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ReservationAuthorizationToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReservationAuthorization&&(identical(other.reservationId, reservationId) || other.reservationId == reservationId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.status, status) || other.status == status)&&(identical(other.grantedAt, grantedAt) || other.grantedAt == grantedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,reservationId,userId,status,grantedAt);
+
+@override
+String toString() {
+  return 'ReservationAuthorization(reservationId: $reservationId, userId: $userId, status: $status, grantedAt: $grantedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ReservationAuthorizationCopyWith<$Res> implements $ReservationAuthorizationCopyWith<$Res> {
+  factory _$ReservationAuthorizationCopyWith(_ReservationAuthorization value, $Res Function(_ReservationAuthorization) _then) = __$ReservationAuthorizationCopyWithImpl;
+@override @useResult
+$Res call({
+ int reservationId, int userId, String status, String? grantedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$ReservationAuthorizationCopyWithImpl<$Res>
+    implements _$ReservationAuthorizationCopyWith<$Res> {
+  __$ReservationAuthorizationCopyWithImpl(this._self, this._then);
+
+  final _ReservationAuthorization _self;
+  final $Res Function(_ReservationAuthorization) _then;
+
+/// Create a copy of ReservationAuthorization
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? reservationId = null,Object? userId = null,Object? status = null,Object? grantedAt = freezed,}) {
+  return _then(_ReservationAuthorization(
+reservationId: null == reservationId ? _self.reservationId : reservationId // ignore: cast_nullable_to_non_nullable
+as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,grantedAt: freezed == grantedAt ? _self.grantedAt : grantedAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$DeviceCommand {
 
  String get commandId; int get deviceId;/// `SET_LED` o `ENROLL`.

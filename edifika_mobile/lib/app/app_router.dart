@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/feedback_views.dart';
 import '../features/access/presentation/my_access_screen.dart';
+import '../features/access/presentation/reservation_participants_screen.dart';
 import '../features/admin/presentation/admin_home_screen.dart';
 import '../features/announcements/presentation/announcements_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -73,6 +74,12 @@ GoRouter createRouter(SessionCubit session) {
             redirect: (context, state) => state.extra is IotCardsArgs ? null : _adminIot,
             builder: (context, state) => IotCardsScreen(args: state.extra! as IotCardsArgs),
           ),
+          GoRoute(
+            path: 'participants',
+            redirect: (context, state) => state.extra is ReservationParticipantsArgs ? null : _adminIot,
+            builder: (context, state) =>
+                ReservationParticipantsScreen(args: state.extra! as ReservationParticipantsArgs),
+          ),
         ],
       ),
       StatefulShellRoute.indexedStack(
@@ -125,7 +132,18 @@ GoRouter createRouter(SessionCubit session) {
           ]),
           // Rama 4: Mis accesos (OWNER y TENANT)
           StatefulShellBranch(routes: [
-            GoRoute(path: '/access', builder: (context, state) => const MyAccessScreen()),
+            GoRoute(
+              path: '/access',
+              builder: (context, state) => const MyAccessScreen(),
+              routes: [
+                GoRoute(
+                  path: 'participants',
+                  redirect: (context, state) => state.extra is ReservationParticipantsArgs ? null : '/access',
+                  builder: (context, state) =>
+                      ReservationParticipantsScreen(args: state.extra! as ReservationParticipantsArgs),
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
