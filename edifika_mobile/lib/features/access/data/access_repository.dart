@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/config/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
-import '../../iot/domain/iot_models.dart' show DeviceTelemetry;
+import '../../iot/domain/iot_models.dart' show DeviceTelemetry, DoorReservation;
 import '../domain/access_models.dart';
 
 /// Alerta de telemetria abierta (`GET /telemetry/alerts?state=RAISED`).
@@ -53,6 +53,12 @@ class AccessRepository {
   Future<List<AccessAttempt>> myAttempts({int limit = 20}) => guardApiCall(() async {
         final response = await _dio.get<Object>(ApiEndpoints.myAttempts, queryParameters: {'limit': limit});
         return parseList(response.data, AccessAttempt.fromJson);
+      });
+
+  /// Reservas de puerta del residente (titular o participante).
+  Future<List<DoorReservation>> myReservations() => guardApiCall(() async {
+        final response = await _dio.get<Object>(ApiEndpoints.myReservations);
+        return parseList(response.data, DoorReservation.fromJson);
       });
 
   // ---- Resumen del administrador ----

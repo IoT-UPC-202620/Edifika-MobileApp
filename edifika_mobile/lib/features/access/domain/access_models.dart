@@ -2,6 +2,25 @@ import '../../../core/widgets/status_chip.dart';
 
 int _int(Object? v) => (v as num?)?.toInt() ?? 0;
 
+/// Reserva vigente de una puerta, tal como la ve el residente.
+class DoorReservationSummary {
+  const DoorReservationSummary({required this.id, required this.startsAt, required this.endsAt, required this.mine});
+
+  factory DoorReservationSummary.fromJson(Map<String, dynamic> json) => DoorReservationSummary(
+        id: _int(json['id']),
+        startsAt: json['startsAt'] as String? ?? '',
+        endsAt: json['endsAt'] as String? ?? '',
+        mine: json['mine'] as bool? ?? false,
+      );
+
+  final int id;
+  final String startsAt;
+  final String endsAt;
+
+  /// La reserva es del usuario del token.
+  final bool mine;
+}
+
 /// `GET /access/me/doors`: puertas a las que puede entrar el residente.
 class AccessDoor {
   const AccessDoor({
@@ -11,16 +30,29 @@ class AccessDoor {
     required this.location,
     required this.status,
     required this.canEnter,
+    this.accessMode = '',
+    this.currentReservation,
+    this.ledColor,
+    this.canReserve = false,
+    this.canChangeLed = false,
   });
 
-  factory AccessDoor.fromJson(Map<String, dynamic> json) => AccessDoor(
-        deviceId: _int(json['deviceId']),
-        deviceCode: json['deviceCode'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        location: json['location'] as String? ?? '',
-        status: json['status'] as String? ?? '',
-        canEnter: json['canEnter'] as bool? ?? false,
-      );
+  factory AccessDoor.fromJson(Map<String, dynamic> json) {
+    final reservation = json['currentReservation'];
+    return AccessDoor(
+      deviceId: _int(json['deviceId']),
+      deviceCode: json['deviceCode'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      location: json['location'] as String? ?? '',
+      status: json['status'] as String? ?? '',
+      canEnter: json['canEnter'] as bool? ?? false,
+      accessMode: json['accessMode'] as String? ?? '',
+      currentReservation: reservation is Map<String, dynamic> ? DoorReservationSummary.fromJson(reservation) : null,
+      ledColor: json['ledColor'] as String?,
+      canReserve: json['canReserve'] as bool? ?? false,
+      canChangeLed: json['canChangeLed'] as bool? ?? false,
+    );
+  }
 
   final int deviceId;
   final String deviceCode;
@@ -28,6 +60,19 @@ class AccessDoor {
   final String location;
   final String status;
   final bool canEnter;
+
+  /// `FREE_ACCESS`, `RESERVED`, ...
+  final String accessMode;
+  final DoorReservationSummary? currentReservation;
+  final String? ledColor;
+  final bool canReserve;
+  final bool canChangeLed;
+
+  /// El nodo de la sala recreativa: la misma placa que la entrada, con el sufijo `-r`.
+  /// Solo esa puerta se reserva desde la app; reservar la entrada activaría la lista blanca en la principal.
+  bool get isRoom => deviceCode.endsWith('-r');
+
+  bool get reservedByMe => currentReservation?.mine ?? false;
 }
 
 /// `GET /access/me/credentials`: tarjetas RFID del residente.

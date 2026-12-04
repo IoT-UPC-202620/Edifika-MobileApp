@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/feedback_views.dart';
 import '../../../core/widgets/live_refresh.dart';
 import '../../../core/widgets/screen_scaffold.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../access/presentation/reservation_participants_screen.dart';
 import '../domain/iot_models.dart';
 import 'iot_device_control_cubit.dart';
 import 'iot_labels.dart';
@@ -102,6 +104,17 @@ class _DetailBody extends StatelessWidget {
             _Row('Apertura', value: device.unlockSeconds == 1 ? '1 segundo' : '${device.unlockSeconds} segundos'),
             _Row('Color del LED', trailing: _LedColor(hex: device.ledColor)),
           ]),
+          if (device.activeReservationId != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              onPressed: () => context.push(
+                '/admin/iot/participants',
+                extra: ReservationParticipantsArgs(reservationId: device.activeReservationId!, doorName: device.name),
+              ),
+              icon: const Icon(Icons.group_outlined),
+              label: Text('Participantes de la reserva #${device.activeReservationId}'),
+            ),
+          ],
           const SectionHeader('Sensores'),
           if (state.updatedAt != null) ...[
             Align(alignment: Alignment.centerRight, child: UpdatedAgo(at: state.updatedAt)),
